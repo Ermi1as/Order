@@ -223,16 +223,7 @@
   .honor-track {
     display: flex;
     flex-direction: column;
-    animation: honorScroll 18s linear infinite;
-  }
-
-  .honor-card:hover .honor-track {
-    animation-play-state: paused;
-  }
-
-  @keyframes honorScroll {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-50%); }
+    will-change: transform;
   }
 
   .honor-row {
@@ -465,108 +456,7 @@
     <section class="honor-section">
       <div class="honor-title">Honor Roll</div>
       <div class="honor-card">
-        <div class="honor-track">
-          <div class="honor-row">
-            <span class="honor-user">918***402</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">15000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">945***819</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">20000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">911***673</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">12500.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">923***158</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">18500.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">967***504</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">25000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">914***930</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">9800.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">932***741</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">16200.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">981***265</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">30000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">954***886</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">14000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">970***312</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">22500.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">918***402</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">15000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">945***819</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">20000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">911***673</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">12500.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">923***158</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">18500.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">967***504</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">25000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">914***930</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">9800.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">932***741</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">16200.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">981***265</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">30000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">954***886</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">14000.00</span>
-          </div>
-          <div class="honor-row">
-            <span class="honor-user">970***312</span>
-            <span class="honor-msg">Withdrawal successful</span>
-            <span class="honor-amt">22500.00</span>
-          </div>
-        </div>
+        <div class="honor-track" id="honorTrack"></div>
       </div>
     </section>
 
@@ -638,6 +528,65 @@
       navigator.clipboard?.writeText(shareUrl);
       showToast('Invitation link copied');
     });
+  
+    // Dynamic non-repeating random Honor Roll ticker
+    (function () {
+      const track = document.getElementById('honorTrack');
+      const card = track.parentElement;
+      const prefixes = ['910', '911', '912', '913', '914', '918', '921', '923', '932', '945', '954', '967', '970', '981'];
+      const usedPhones = new Set();
+
+      function randomHonorRow() {
+        let phone;
+        do {
+          const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+          const s = String(Math.floor(100 + Math.random() * 900));
+          phone = `${p}***${s}`;
+        } while (usedPhones.has(phone));
+        usedPhones.add(phone);
+        if (usedPhones.size > 40) {
+          const first = usedPhones.values().next().value;
+          usedPhones.delete(first);
+        }
+
+        const amount = (Math.floor(Math.random() * 56) + 5) * 500; // 2500.00 to 30000.00
+        const row = document.createElement('div');
+        row.className = 'honor-row';
+        row.innerHTML = `
+          <span class="honor-user">${phone}</span>
+          <span class="honor-msg">Withdrawal successful</span>
+          <span class="honor-amt">${amount.toFixed(2)}</span>
+        `;
+        return row;
+      }
+
+      for (let i = 0; i < 10; i++) {
+        track.appendChild(randomHonorRow());
+      }
+
+      let offset = 0;
+      let paused = false;
+      const rowHeight = 44;
+      const speed = 0.55; // px per frame
+
+      card.addEventListener('mouseenter', () => { paused = true; });
+      card.addEventListener('mouseleave', () => { paused = false; });
+
+      function tick() {
+        if (!paused) {
+          offset += speed;
+          if (offset >= rowHeight) {
+            offset -= rowHeight;
+            track.removeChild(track.firstElementChild);
+            track.appendChild(randomHonorRow());
+          }
+          track.style.transform = `translateY(-${offset}px)`;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
   </script>
 </body>
 </html>

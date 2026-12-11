@@ -154,16 +154,7 @@
     flex-direction: column;
     font-size: 11px;
     color: #475569;
-    animation: tickerScroll 14s linear infinite;
-  }
-
-  .ticker-strip:hover .ticker-lines {
-    animation-play-state: paused;
-  }
-
-  @keyframes tickerScroll {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-50%); }
+    will-change: transform;
   }
 
   .ticker-row {
@@ -417,88 +408,7 @@
         </svg>
       </div>
       <div class="ticker-viewport">
-        <div class="ticker-lines" id="tickerLines">
-          <div class="ticker-row">
-            <span>736***947</span>
-            <span class="ticker-comm">Commission 4481.00</span>
-            <span>2026-12-11 19:02:29</span>
-          </div>
-          <div class="ticker-row">
-            <span>774***822</span>
-            <span class="ticker-comm">Commission 3275.00</span>
-            <span>2026-12-11 19:02:46</span>
-          </div>
-          <div class="ticker-row">
-            <span>912***384</span>
-            <span class="ticker-comm">Commission 5120.00</span>
-            <span>2026-12-11 19:03:11</span>
-          </div>
-          <div class="ticker-row">
-            <span>948***615</span>
-            <span class="ticker-comm">Commission 2890.00</span>
-            <span>2026-12-11 19:03:38</span>
-          </div>
-          <div class="ticker-row">
-            <span>905***729</span>
-            <span class="ticker-comm">Commission 6340.00</span>
-            <span>2026-12-11 19:04:05</span>
-          </div>
-          <div class="ticker-row">
-            <span>931***490</span>
-            <span class="ticker-comm">Commission 3915.00</span>
-            <span>2026-12-11 19:04:32</span>
-          </div>
-          <div class="ticker-row">
-            <span>964***853</span>
-            <span class="ticker-comm">Commission 4760.00</span>
-            <span>2026-12-11 19:04:58</span>
-          </div>
-          <div class="ticker-row">
-            <span>977***162</span>
-            <span class="ticker-comm">Commission 5580.00</span>
-            <span>2026-12-11 19:05:24</span>
-          </div>
-          <div class="ticker-row">
-            <span>736***947</span>
-            <span class="ticker-comm">Commission 4481.00</span>
-            <span>2026-12-11 19:02:29</span>
-          </div>
-          <div class="ticker-row">
-            <span>774***822</span>
-            <span class="ticker-comm">Commission 3275.00</span>
-            <span>2026-12-11 19:02:46</span>
-          </div>
-          <div class="ticker-row">
-            <span>912***384</span>
-            <span class="ticker-comm">Commission 5120.00</span>
-            <span>2026-12-11 19:03:11</span>
-          </div>
-          <div class="ticker-row">
-            <span>948***615</span>
-            <span class="ticker-comm">Commission 2890.00</span>
-            <span>2026-12-11 19:03:38</span>
-          </div>
-          <div class="ticker-row">
-            <span>905***729</span>
-            <span class="ticker-comm">Commission 6340.00</span>
-            <span>2026-12-11 19:04:05</span>
-          </div>
-          <div class="ticker-row">
-            <span>931***490</span>
-            <span class="ticker-comm">Commission 3915.00</span>
-            <span>2026-12-11 19:04:32</span>
-          </div>
-          <div class="ticker-row">
-            <span>964***853</span>
-            <span class="ticker-comm">Commission 4760.00</span>
-            <span>2026-12-11 19:04:58</span>
-          </div>
-          <div class="ticker-row">
-            <span>977***162</span>
-            <span class="ticker-comm">Commission 5580.00</span>
-            <span>2026-12-11 19:05:24</span>
-          </div>
-        </div>
+        <div class="ticker-lines" id="tickerLines"></div>
       </div>
     </section>
 
@@ -705,6 +615,71 @@
       orderModal.classList.remove('open');
       showToast('Order completed! Commission added.');
     });
+  
+    // Dynamic non-repeating random Commission ticker
+    (function () {
+      const lines = document.getElementById('tickerLines');
+      const strip = lines.closest('.ticker-strip');
+      const prefixes = ['736', '774', '905', '911', '912', '918', '924', '931', '948', '953', '964', '977', '982'];
+      const usedPhones = new Set();
+
+      function formatNow() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function randomTickerRow() {
+        let phone;
+        do {
+          const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+          const s = String(Math.floor(100 + Math.random() * 900));
+          phone = `${p}***${s}`;
+        } while (usedPhones.has(phone));
+        usedPhones.add(phone);
+        if (usedPhones.size > 40) {
+          const first = usedPhones.values().next().value;
+          usedPhones.delete(first);
+        }
+
+        const comm = ((Math.floor(Math.random() * 140) + 15) * 45).toFixed(2);
+        const row = document.createElement('div');
+        row.className = 'ticker-row';
+        row.innerHTML = `
+          <span>${phone}</span>
+          <span class="ticker-comm">Commission ${comm}</span>
+          <span>${formatNow()}</span>
+        `;
+        return row;
+      }
+
+      for (let i = 0; i < 5; i++) {
+        lines.appendChild(randomTickerRow());
+      }
+
+      let offset = 0;
+      let paused = false;
+      const rowHeight = 18;
+      const speed = 0.35;
+
+      strip.addEventListener('mouseenter', () => { paused = true; });
+      strip.addEventListener('mouseleave', () => { paused = false; });
+
+      function tick() {
+        if (!paused) {
+          offset += speed;
+          if (offset >= rowHeight) {
+            offset -= rowHeight;
+            lines.removeChild(lines.firstElementChild);
+            lines.appendChild(randomTickerRow());
+          }
+          lines.style.transform = `translateY(-${offset}px)`;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
   </script>
 </body>
 </html>
