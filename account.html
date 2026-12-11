@@ -326,10 +326,10 @@
         </div>
         <div>
           <div class="user-phone" id="displayPhone">09453459459</div>
-          <div class="invite-row">Invitation code: <span id="inviteCode">849201</span></div>
+          <div class="invite-row">Invitation Code: <span id="inviteCode">849201</span></div>
         </div>
       </div>
-      <button type="button" class="copy-btn" id="copyLinkBtn">Copy link</button>
+      <button type="button" class="copy-btn" id="copyLinkBtn">Copy Link</button>
     </section>
 
     <section class="card balance-card">
@@ -379,7 +379,7 @@
     </section>
 
     <section class="card">
-      <div class="section-title">Service center</div>
+      <div class="section-title">Service Center</div>
       <div class="service-grid">
         <a href="#personal" class="service-item">
           <div class="icon-box">
@@ -399,7 +399,7 @@
               <path d="M8 13h8M8 17h5" stroke="#3b82f6"/>
             </svg>
           </div>
-          <span>Team report</span>
+          <span>Team Report</span>
         </a>
 
         <a href="#message" class="service-item">
@@ -429,7 +429,7 @@
               <path d="M8 9h8M8 13h8M8 17h5" stroke="#3b82f6"/>
             </svg>
           </div>
-          <span>Invite task</span>
+          <span>Invite Task</span>
         </a>
 
         <button type="button" class="service-item" id="signOutBtn">
@@ -439,7 +439,7 @@
               <path d="M9 12l2 2 4-4" stroke="#3b82f6"/>
             </svg>
           </div>
-          <span>Sign out</span>
+          <span>Sign Out</span>
         </button>
       </div>
     </section>
@@ -568,7 +568,7 @@
       const pin = document.getElementById('wdPin').value;
       let bal = parseFloat(localStorage.getItem('userBalance') || '0');
       if (!(amt > 0) || amt > bal) { showToast('Invalid withdrawal amount'); return; }
-      if (!/^\d{6}$/.test(pin)) { showToast('Enter 6-digit payment password'); return; }
+      if (!/^\d{6}$/.test(pin)) { showToast('Enter 6-digit payment PIN'); return; }
       bal = +(bal - amt).toFixed(2);
       localStorage.setItem('userBalance', bal.toFixed(2));
       document.getElementById('balanceDisplay').textContent = bal.toFixed(2);

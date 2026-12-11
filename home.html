@@ -213,20 +213,36 @@
   .honor-card {
     background: #fff;
     border-radius: 10px;
-    padding: 4px 14px;
+    padding: 6px 14px;
+    height: 310px;
+    overflow: hidden;
+    position: relative;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .honor-track {
+    display: flex;
+    flex-direction: column;
+    animation: honorScroll 18s linear infinite;
+  }
+
+  .honor-card:hover .honor-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes honorScroll {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
   }
 
   .honor-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 13px 0;
+    height: 44px;
+    flex-shrink: 0;
     border-bottom: 1px solid #f1f5f9;
     font-size: 12px;
-  }
-  .honor-row:last-child {
-    border-bottom: 0;
   }
 
   .honor-user {
@@ -449,20 +465,107 @@
     <section class="honor-section">
       <div class="honor-title">Honor Roll</div>
       <div class="honor-card">
-        <div class="honor-row">
-          <span class="honor-user">918***402</span>
-          <span class="honor-msg">Withdrawal is successful</span>
-          <span class="honor-amt">15000.00</span>
-        </div>
-        <div class="honor-row">
-          <span class="honor-user">945***819</span>
-          <span class="honor-msg">Withdrawal is successful</span>
-          <span class="honor-amt">20000.00</span>
-        </div>
-        <div class="honor-row">
-          <span class="honor-user">911***673</span>
-          <span class="honor-msg">Withdrawal is successful</span>
-          <span class="honor-amt">12500.00</span>
+        <div class="honor-track">
+          <div class="honor-row">
+            <span class="honor-user">918***402</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">15000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">945***819</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">20000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">911***673</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">12500.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">923***158</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">18500.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">967***504</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">25000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">914***930</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">9800.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">932***741</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">16200.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">981***265</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">30000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">954***886</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">14000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">970***312</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">22500.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">918***402</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">15000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">945***819</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">20000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">911***673</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">12500.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">923***158</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">18500.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">967***504</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">25000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">914***930</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">9800.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">932***741</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">16200.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">981***265</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">30000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">954***886</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">14000.00</span>
+          </div>
+          <div class="honor-row">
+            <span class="honor-user">970***312</span>
+            <span class="honor-msg">Withdrawal successful</span>
+            <span class="honor-amt">22500.00</span>
+          </div>
         </div>
       </div>
     </section>
