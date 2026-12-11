@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invite mission</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f5f5f5;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .blue-hero {
+    background: #0d95ff;
+    color: #ffffff;
+    padding-bottom: 24px;
+  }
+
+  .topbar {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: normal;
+  }
+
+  .hero-stats {
+    padding: 36px 22px 0;
+  }
+
+  .total-people-row {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .upgrade-note {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .empty-task {
+    min-height: calc(100vh - 230px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #94a3b8;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+  .nav-item.active { color: #3b82f6; }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <section class="blue-hero">
+      <header class="topbar">
+        <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
+        <span>Invite mission</span>
+      </header>
+
+      <div class="hero-stats">
+        <div class="total-people-row">
+          <span>Total people</span>
+          <span id="invitedCount">0</span>
+        </div>
+        <div class="upgrade-note">Upgrade task: User who have recharged are valid users</div>
+      </div>
+    </section>
+
+    <div class="empty-task">no task</div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+      <a href="account.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    const count = parseInt(localStorage.getItem('invitedPeopleCount') || '0', 10);
+    document.getElementById('invitedCount').textContent = count;
+  </script>
+</body>
+</html>

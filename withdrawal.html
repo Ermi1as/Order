@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Withdrawal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f5f7fb;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .topbar {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  /* Blue Current Balance Card */
+  .balance-hero {
+    margin: 14px 14px 10px;
+    border-radius: 12px;
+    padding: 18px 18px 20px;
+    background: linear-gradient(135deg, #0095ff 0%, #16a3fa 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 149, 255, 0.22);
+  }
+
+  .balance-hero-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    opacity: 0.95;
+  }
+
+  .balance-hero-val {
+    font-size: 26px;
+    font-weight: bold;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  /* Amount Section */
+  .amount-section {
+    padding: 12px 16px 10px;
+  }
+
+  .amount-title {
+    font-size: 14px;
+    color: #1e293b;
+    margin-bottom: 12px;
+  }
+
+  .amount-input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: 28px "Times New Roman", Times, serif;
+    color: #64748b;
+    margin-bottom: 10px;
+  }
+  .amount-input::placeholder {
+    color: #64748b;
+  }
+
+  .amount-subrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #94a3b8;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .all-wd-btn {
+    background: none;
+    border: 0;
+    color: #d4a359;
+    font: 12px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+
+  /* Bank Info White Box */
+  .bank-card {
+    background: #ffffff;
+    margin-top: 6px;
+    padding: 6px 16px;
+  }
+
+  .bank-row {
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .bank-row:last-child {
+    border-bottom: 0;
+  }
+
+  .bank-label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+
+  .bank-input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    text-align: right;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    background: transparent;
+  }
+  .bank-input::placeholder {
+    color: #94a3b8;
+  }
+
+  /* Tips Text */
+  .tips-box {
+    padding: 14px 16px 20px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #94a3b8;
+  }
+
+  /* Confirm Button */
+  .confirm-wrap {
+    padding: 0 16px;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: bold 15px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .confirm-btn:active {
+    opacity: 0.9;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+  .nav-item.active { color: #3b82f6; }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <header class="topbar">
+      <a href="javascript:history.back()" class="back-btn" aria-label="Back">&#8249;</a>
+      <span>Withdrawal</span>
+    </header>
+
+    <section class="balance-hero">
+      <div class="balance-hero-label">Current balance</div>
+      <div class="balance-hero-val" id="currentBalanceVal">0.00</div>
+    </section>
+
+    <section class="amount-section">
+      <div class="amount-title">Enter the amount</div>
+      <input type="number" id="wdAmountInput" class="amount-input" placeholder="0.00" min="1" step="any">
+      <div class="amount-subrow">
+        <span>Actual amount on account: &nbsp;<span id="actualAmountVal">0.00</span></span>
+        <button type="button" class="all-wd-btn" id="allWithdrawalsBtn">All withdrawals</button>
+      </div>
+    </section>
+
+    <section class="bank-card">
+      <div class="bank-row">
+        <label class="bank-label" for="bankName">Name of the bank</label>
+        <input type="text" id="bankName" class="bank-input" placeholder="Enter bank name">
+      </div>
+      <div class="bank-row">
+        <label class="bank-label" for="ownerName">Name of owner</label>
+        <input type="text" id="ownerName" class="bank-input" placeholder="Enter account holder">
+      </div>
+      <div class="bank-row">
+        <label class="bank-label" for="accountNum">Account number</label>
+        <input type="text" id="accountNum" class="bank-input" placeholder="Enter account number">
+      </div>
+    </section>
+
+    <div class="tips-box">
+      Tips:<br>
+      1. Please fill in the bank account information accurately, we will not be responsible for the task due to your information errors caused by the loss of funds;<br>
+      2. 24 o'clock before the next day, the specific arrival time is subject to the bank
+    </div>
+
+    <div class="confirm-wrap">
+      <button type="button" class="confirm-btn" id="confirmWithdrawBtn">confirm withdrawal</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+      <a href="account.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    let balance = parseFloat(localStorage.getItem('userBalance') || '0');
+    const balEl = document.getElementById('currentBalanceVal');
+    const amountInput = document.getElementById('wdAmountInput');
+    const actualEl = document.getElementById('actualAmountVal');
+
+    balEl.textContent = balance.toFixed(2);
+
+    // Pre-fill saved bank info if bound in profile
+    const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+    if (savedBank.bankName) document.getElementById('bankName').value = savedBank.bankName;
+    if (savedBank.ownerName) document.getElementById('ownerName').value = savedBank.ownerName;
+    if (savedBank.accountNum) document.getElementById('accountNum').value = savedBank.accountNum;
+
+    amountInput.addEventListener('input', () => {
+      const val = parseFloat(amountInput.value) || 0;
+      actualEl.textContent = val > 0 ? val.toFixed(2) : '0.00';
+    });
+
+    document.getElementById('allWithdrawalsBtn').addEventListener('click', () => {
+      if (balance <= 0) {
+        showToast('No available balance');
+        return;
+      }
+      amountInput.value = balance.toFixed(2);
+      actualEl.textContent = balance.toFixed(2);
+    });
+
+    document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
+      const amt = parseFloat(amountInput.value);
+      const bankName = document.getElementById('bankName').value.trim();
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const accountNum = document.getElementById('accountNum').value.trim();
+
+      if (!(amt > 0) || amt > balance) {
+        showToast('Please enter a valid withdrawal amount');
+        return;
+      }
+      if (!bankName || !ownerName || !accountNum) {
+        showToast('Please fill in all bank details');
+        return;
+      }
+
+      balance = +(balance - amt).toFixed(2);
+      localStorage.setItem('userBalance', balance.toFixed(2));
+      localStorage.setItem('userBankInfo', JSON.stringify({ bankName, ownerName, accountNum }));
+
+      const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      wdReqs.unshift({
+        id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
+        phone: localStorage.getItem('userPhone') || '63636536363',
+        amount: amt,
+        bankName,
+        ownerName,
+        accountNum,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('withdrawalRequests', JSON.stringify(wdReqs));
+
+      balEl.textContent = balance.toFixed(2);
+      amountInput.value = '';
+      actualEl.textContent = '0.00';
+      showToast('Withdrawal submitted for approval');
+    });
+  </script>
+</body>
+</html>

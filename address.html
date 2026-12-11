@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Address management</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f5f5f5;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .topbar {
+    background: #ffffff;
+    color: #0f172a;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: normal;
+  }
+
+  .form-card {
+    background: #ffffff;
+    margin: 10px 12px 26px;
+    border-radius: 6px;
+    padding: 6px 14px 16px;
+  }
+
+  .form-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .req-star {
+    color: #ef4444;
+    margin-right: 2px;
+  }
+
+  .field-label {
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  .field-input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    background: transparent;
+  }
+  .field-input::placeholder {
+    color: #64748b;
+  }
+
+  .address-textarea {
+    width: 100%;
+    height: 155px;
+    border: 0;
+    border-bottom: 1px solid #f1f5f9;
+    outline: 0;
+    resize: none;
+    padding-top: 14px;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    background: transparent;
+  }
+  .address-textarea::placeholder {
+    color: #64748b;
+  }
+
+  .save-wrap {
+    padding: 0 14px;
+  }
+
+  .save-btn {
+    width: 100%;
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: bold 15px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .save-btn:active {
+    opacity: 0.9;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+  .nav-item.active { color: #3b82f6; }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <header class="topbar">
+      <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
+      <span>Address management</span>
+    </header>
+
+    <section class="form-card">
+      <div class="form-row">
+        <label class="field-label" for="addrName"><span class="req-star">*</span> Name:</label>
+        <input type="text" id="addrName" class="field-input" placeholder="Please fill in">
+      </div>
+
+      <div class="form-row">
+        <label class="field-label" for="addrPhone"><span class="req-star">*</span> Phone:</label>
+        <input type="tel" id="addrPhone" class="field-input" placeholder="Please fill in">
+      </div>
+
+      <textarea id="addrDetail" class="address-textarea" placeholder="Delivery address information"></textarea>
+    </section>
+
+    <div class="save-wrap">
+      <button type="button" class="save-btn" id="saveAddressBtn">Save</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+      <a href="account.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    const saved = JSON.parse(localStorage.getItem('userDeliveryAddress') || '{}');
+    if (saved.name) document.getElementById('addrName').value = saved.name;
+    if (saved.phone) document.getElementById('addrPhone').value = saved.phone;
+    if (saved.detail) document.getElementById('addrDetail').value = saved.detail;
+
+    document.getElementById('saveAddressBtn').addEventListener('click', () => {
+      const name = document.getElementById('addrName').value.trim();
+      const phone = document.getElementById('addrPhone').value.trim();
+      const detail = document.getElementById('addrDetail').value.trim();
+
+      if (!name || !phone || !detail) {
+        showToast('Please fill in all address fields');
+        return;
+      }
+
+      localStorage.setItem('userDeliveryAddress', JSON.stringify({ name, phone, detail }));
+      showToast('Address saved successfully');
+    });
+  </script>
+</body>
+</html>
