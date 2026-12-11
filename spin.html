@@ -376,11 +376,7 @@
       <button type="button" class="spin-action-btn" id="mainSpinBtn">Spin Now</button>
     </section>
 
-    <!-- List Types of Reward -->
-    <section class="section-card">
-      <div class="section-title">Types of Reward</div>
-      <div id="rewardTypesList"></div>
-    </section>
+
 
     <!-- User Spin History -->
     <section class="section-card">
@@ -472,7 +468,7 @@
         { id: 'sp12', label: '+40.00 Birr', type: 'Cash Bonus', value: 40, weight: 5, color: '#059669' },
         { id: 'sp13', label: '+50.00 Birr', type: 'Cash Bonus', value: 50, weight: 4, color: '#d97706' },
         { id: 'sp14', label: '+75.00 Birr', type: 'Cash Bonus', value: 75, weight: 3, color: '#2563eb' },
-        { id: 'sp15', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 1, color: '#dc2626' }
+        { id: 'sp15', label: 'Try Again', type: 'No Prize', value: 0, weight: 12, color: '#475569' }
       ]
     };
 
@@ -594,24 +590,7 @@
         ? 'Spinning Paused by Admin'
         : (spinsLeft > 0 ? `Spin Now (${spinsLeft} left)` : 'No Spins Remaining');
 
-      const hundredUsed = getUserHundredWinsCount();
-      const maxHundred = cfg.maxHundredWins || 1;
-      const hundredStatusBanner = `
-        <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px;color:#5b21b6;display:flex;justify-content:space-between;align-items:center;">
-          <span><strong>${cfg.prizes.length} Spinning Chances</strong> &bull; 100 Birr Limit</span>
-          <strong>${Math.min(hundredUsed, maxHundred)} / ${maxHundred} Used</strong>
-        </div>
-      `;
-      document.getElementById('rewardTypesList').innerHTML = hundredStatusBanner + cfg.prizes.map((p, idx) => `
-        <div class="reward-type-row">
-          <div>
-            <span style="font-size:11px;color:#64748b;margin-right:4px;">#${idx + 1}</span>
-            <span class="reward-dot" style="background:${p.color || '#3b82f6'};"></span>
-            <strong>${p.label}</strong>
-          </div>
-          <span class="reward-type-badge">${Number(p.value) === 100 ? 'Max 1x / User' : p.type}</span>
-        </div>
-      `).join('');
+      // Spin reward details hidden per configuration
 
       const logs = JSON.parse(localStorage.getItem('spinLogs') || '[]').filter(l => l.phone === currentPhone);
       const histEl = document.getElementById('spinHistoryList');
@@ -697,17 +676,39 @@
         }
       }
 
+      // If Task 3 (Negative Spin Task) is queued for this user, trigger negative spin slice
+      const forceTaskNegKey = `forceTaskNegativeSpin_${currentPhone}`;
+      if (winIdx < 0 && localStorage.getItem(forceTaskNegKey) === 'true') {
+        const negIdx = prizes.findIndex(p => Number(p.value) < 0 || p.type === 'Deposit Bonus (2x)');
+        if (negIdx >= 0) {
+          winIdx = negIdx;
+          localStorage.removeItem(forceTaskNegKey);
+        }
+      }
+
       if (winIdx < 0) {
-        // Enforce max 2 chances of 100 Birr per customer
-        const eligiblePrizes = hundredUsed >= maxHundred
-          ? prizes.map(p => (Number(p.value) === 100 ? { ...p, weight: 0 } : p))
-          : prizes;
+        // Rule: After winning 100 Birr once (hundredUsed >= 1), all subsequent spins land on "Try Again"
+        if (hundredUsed >= 1) {
+          const tryAgainIdx = prizes.findIndex(p => p.type === 'No Prize' || /try again/i.test(p.label || ''));
+          if (tryAgainIdx >= 0) {
+            winIdx = tryAgainIdx;
+          }
+        }
+      }
+
+      if (winIdx < 0) {
+        // Rule: Never allow spinning to give more than 100 Birr (`Number(p.value) > 100` excluded)
+        const eligiblePrizes = prizes.map(p => {
+          const v = Number(p.value || 0);
+          if (v > 100) return { ...p, weight: 0 };
+          if (v === 100 && hundredUsed >= 1) return { ...p, weight: 0 };
+          return p;
+        });
         const anyWeight = eligiblePrizes.some(p => Number(p.weight || 0) > 0);
         if (!anyWeight) {
-          winIdx = prizes.findIndex(p => Number(p.value) !== 100);
+          winIdx = prizes.findIndex(p => p.type === 'No Prize' || Number(p.value) === 0);
           if (winIdx < 0) winIdx = 0;
         } else {
-          // Weighted pick honoring zeroed-out 100-Birr slices once 2 wins reached
           const totalW = eligiblePrizes.reduce((s, p) => s + Math.max(0, Number(p.weight || 0)), 0);
           let r = Math.random() * totalW;
           winIdx = 0;

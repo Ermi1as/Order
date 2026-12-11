@@ -37,7 +37,9 @@
       key.startsWith('clickTaskRewardPaid_') ||
       key.startsWith('taskSpinStepCount_') ||
       key.startsWith('taskHundredAwarded_') ||
-      key.startsWith('userTaskForm_')
+      key.startsWith('userTaskForm_') ||
+      key.startsWith('dayTaskProgress_') ||
+      key.startsWith('forceTaskNegativeSpin_')
     );
   }
 

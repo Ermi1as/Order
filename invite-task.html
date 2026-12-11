@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task Center</title>
+<title>30-Day Task Center</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -28,7 +28,7 @@
   .blue-hero {
     background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     color: #ffffff;
-    padding-bottom: 20px;
+    padding-bottom: 16px;
   }
 
   .topbar {
@@ -52,13 +52,13 @@
   }
 
   .hero-stats {
-    padding: 16px 20px 0;
+    padding: 10px 18px 0;
   }
 
   .total-people-row {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: bold;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -66,11 +66,40 @@
 
   .upgrade-note {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .day-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 12px 14px 4px;
+    scrollbar-width: none;
+  }
+  .day-strip::-webkit-scrollbar { display: none; }
+
+  .day-pill {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font: bold 12px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .day-pill.active {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .day-pill.completed {
+    border-color: #16a34a;
+    color: #15803d;
   }
 
   .task-list {
-    padding: 14px 14px 20px;
+    padding: 10px 14px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -81,6 +110,12 @@
     border-radius: 12px;
     padding: 14px 16px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    border: 1px solid #e2e8f0;
+    position: relative;
+  }
+  .task-card.locked {
+    background: #f8fafc;
+    opacity: 0.85;
   }
 
   .task-top {
@@ -89,6 +124,25 @@
     align-items: flex-start;
     gap: 10px;
     margin-bottom: 8px;
+  }
+
+  .task-step-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    margin-bottom: 4px;
+  }
+  .task-step-tag.lock {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  .task-step-tag.done {
+    background: #ecfdf5;
+    color: #16a34a;
   }
 
   .task-title {
@@ -114,36 +168,6 @@
     margin-bottom: 12px;
   }
 
-  .step-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-  }
-
-  .step-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    font-weight: bold;
-    color: #0f172a;
-    margin-bottom: 4px;
-  }
-
-  .step-badge {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #eff6ff;
-    color: #2563eb;
-  }
-  .step-badge.done {
-    background: #ecfdf5;
-    color: #16a34a;
-  }
-
   .form-field {
     margin-bottom: 10px;
   }
@@ -163,33 +187,6 @@
     font: 14px "Times New Roman", Times, serif;
     color: #0f172a;
     background: #fff;
-  }
-
-  .progress-wrap {
-    margin-bottom: 12px;
-  }
-
-  .progress-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: #64748b;
-    margin-bottom: 5px;
-  }
-
-  .progress-bar {
-    width: 100%;
-    height: 7px;
-    background: #e2e8f0;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #54b9bc 0%, #0d95ff 100%);
-    border-radius: 999px;
-    transition: width 0.25s;
   }
 
   .task-btn {
@@ -215,33 +212,21 @@
     color: #fff;
   }
 
-  .btn-claimed {
-    background: #e2e8f0;
-    color: #64748b;
-    cursor: default;
+  .btn-neg {
+    background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+    color: #fff;
   }
 
-  .chance-grid {
+  .btn-locked, .btn-claimed {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .dual-btn-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .chance-pill {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 7px;
-    padding: 6px 8px;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .chance-pill.hundred {
-    background: #f5f3ff;
-    border-color: #c4b5fd;
-    color: #5b21b6;
-    font-weight: bold;
+    gap: 8px;
   }
 
   .bottom-nav {
@@ -316,102 +301,21 @@
     <section class="blue-hero">
       <header class="topbar">
         <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
-        <span>Task Center</span>
+        <span>30-Day Task Center</span>
       </header>
 
       <div class="hero-stats">
         <div class="total-people-row">
-          <span>Invited Users: <strong id="invitedCount">0</strong></span>
-          <span>100 Birr Limit: <strong id="hundredQuotaLabel">0 / 1</strong></span>
+          <span>Active Day: <strong id="activeDayHeader">Day 1 / 30</strong></span>
+          <span>Daily Reward: <strong>200.00 Birr</strong></span>
         </div>
-        <div class="upgrade-note">Complete daily click tasks, spin rewards, and profile forms to earn instant Birr bonuses.</div>
+        <div class="upgrade-note">Complete Task 1 to unlock Task 2, then complete Task 2 to unlock Task 3.</div>
       </div>
     </section>
 
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 14px 0;">
-      <button type="button" class="task-btn btn-invite" data-task-filter="all" style="height:34px;line-height:34px;font-size:12px;">All Tasks</button>
-      <button type="button" class="task-btn btn-claimed" data-task-filter="spin" style="height:34px;line-height:34px;font-size:12px;">Click &amp; Spin</button>
-      <button type="button" class="task-btn btn-claimed" data-task-filter="form" style="height:34px;line-height:34px;font-size:12px;">Form &amp; Missions</button>
-    </div>
-
-    <div class="task-list">
-      <!-- TASK 1 & 2: Two-Step Click Task -> Lucky Spin (2nd or 3rd Spin = 100 Birr, Max 2 Chances) -->
-      <div class="task-card" id="twoStepSpinTaskCard">
-        <div class="task-top">
-          <div class="task-title">Task 1: Two-Step Click &amp; Lucky Spin</div>
-          <span class="task-reward">+100.00 Birr</span>
-        </div>
-        <div class="task-desc">
-          Complete <strong>Step 1</strong> by clicking the verification button below, then proceed to <strong>Step 2 (Lucky Spin)</strong>. On your <strong>2nd or 3rd spin</strong>, you receive <strong>+100.00 Birr</strong> (maximum 1 win of 100 Birr allowed per customer).
-        </div>
-
-        <div class="step-box">
-          <div class="step-head">
-            <span>Step 1: Click Verification Task</span>
-            <span class="step-badge" id="step1Badge">Ready</span>
-          </div>
-          <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Click below to verify your activity and unlock the 100 Birr spin mission.</div>
-          <button type="button" class="task-btn btn-invite" id="completeStep1Btn">Click to Pass Step 1</button>
-        </div>
-
-        <div class="step-box" style="margin-bottom:0;">
-          <div class="step-head">
-            <span>Step 2: Go to Lucky Spin (2nd or 3rd Spin)</span>
-            <span class="step-badge" id="step2Badge">Locked</span>
-          </div>
-          <div style="font-size:12px;color:#64748b;margin-bottom:8px;" id="step2StatusText">Complete Step 1 first, then spin 2–3 times to unlock +100.00 Birr.</div>
-          <a href="spin.html" class="task-btn btn-claim" id="goToSpinBtn">Go to Lucky Spin &rarr;</a>
-        </div>
-      </div>
-
-      <!-- TASK 3: Easy Profile Form Task (Name, Age, City, Occupation) -->
-      <div class="task-card" id="easyFormTaskCard">
-        <div class="task-top">
-          <div class="task-title">Task 3: Easy Member Info Form</div>
-          <span class="task-reward">+100.00 Birr</span>
-        </div>
-        <div class="task-desc">
-          Fill in your basic details (Name, Age, City, and Occupation) to claim an instant <strong>+100.00 Birr</strong> reward.
-        </div>
-
-        <div id="easyFormFields">
-          <div class="form-field">
-            <label class="form-label" for="taskFullName">Full Name *</label>
-            <input type="text" id="taskFullName" class="form-input" placeholder="Enter your full name">
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="taskAge">Age *</label>
-            <input type="number" id="taskAge" class="form-input" min="18" max="99" placeholder="Enter your age (e.g. 25)">
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="taskCity">City / Region *</label>
-            <input type="text" id="taskCity" class="form-input" placeholder="e.g. Adama / Addis Ababa">
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="taskOccupation">Occupation / Interest</label>
-            <input type="text" id="taskOccupation" class="form-input" placeholder="e.g. Student / Merchant / Engineer">
-          </div>
-          <button type="button" class="task-btn btn-claim" id="submitEasyFormBtn">Submit Form &amp; Claim +25.00 Birr</button>
-        </div>
-
-        <div id="easyFormDoneBox" style="display:none;background:#ecfdf5;border:1px solid #86efac;border-radius:8px;padding:10px 12px;font-size:13px;color:#065f46;"></div>
-      </div>
-
-      <!-- 15 Spinning Chances List Under Task -->
-      <div class="task-card">
-        <div class="task-top" style="margin-bottom:4px;">
-          <div class="task-title">Lucky Spin Chances (15 Chances)</div>
-          <span class="task-reward" style="background:#f5f3ff;color:#5b21b6;">Max 1 &times; 100 Birr</span>
-        </div>
-        <div class="task-desc" style="margin-bottom:6px;">
-          All 15 wheel chances available on Lucky Spin (only <strong>1 win</strong> of <strong>100 Birr</strong> is allowed per customer):
-        </div>
-        <div class="chance-grid" id="taskSpinChancesGrid"></div>
-      </div>
-
-      <!-- Dynamic Admin-Posted Tasks -->
-      <div id="tasksContainer"></div>
-    </div>
+    <div class="day-strip" id="dayStrip"></div>
+    <div class="task-list" id="dailyTasksContainer"></div>
+    <div class="task-list" id="customAdminTasksContainer" style="padding-top:0;"></div>
 
     <nav class="bottom-nav">
       <a href="home.html" class="nav-item">
@@ -459,25 +363,8 @@
   </main>
 
   <script>
-    const default15Chances = [
-      { id: 'sp1', label: '+5.00 Birr', value: 5, color: '#3b82f6' },
-      { id: 'sp2', label: '+10.00 Birr', value: 10, color: '#10b981' },
-      { id: 'sp3', label: '+100.00 Birr', value: 100, color: '#8b5cf6' },
-      { id: 'sp4', label: '+15.00 Birr', value: 15, color: '#0ea5e9' },
-      { id: 'sp5', label: '+1 Free Spin', value: 1, color: '#f59e0b' },
-      { id: 'sp6', label: '+20.00 Birr', value: 20, color: '#14b8a6' },
-      { id: 'sp7', label: '-100.00 (2x Bonus)', value: -100, color: '#e11d48' },
-      { id: 'sp8', label: '+25.00 Birr', value: 25, color: '#6366f1' },
-      { id: 'sp9', label: '+100.00 Birr', value: 100, color: '#9333ea' },
-      { id: 'sp10', label: '+30.00 Birr', value: 30, color: '#0284c7' },
-      { id: 'sp11', label: 'Try Again', value: 0, color: '#64748b' },
-      { id: 'sp12', label: '+40.00 Birr', value: 40, color: '#059669' },
-      { id: 'sp13', label: '+50.00 Birr', value: 50, color: '#d97706' },
-      { id: 'sp14', label: '+75.00 Birr', value: 75, color: '#2563eb' },
-      { id: 'sp15', label: '+500.00 Jackpot', value: 500, color: '#dc2626' }
-    ];
-
     const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+    let selectedDay = 1;
 
     function showToast(text) {
       const toast = document.getElementById('toast');
@@ -486,62 +373,67 @@
       setTimeout(() => toast.classList.remove('show'), 2300);
     }
 
-    function getValidInvitedCount() {
-      const myCode = localStorage.getItem('userInviteCode') || '849201';
-      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
-      const referredUsers = Object.values(users).filter(u => u.invitedBy === myCode).length;
-      const manualCount = parseInt(localStorage.getItem('invitedPeopleCount') || '0', 10);
-      return Math.max(referredUsers, manualCount);
+    const thirtyDayThemes = [
+      { grabTitle: 'Member Profile Verification Form', grabDesc: 'Fill in your Name, Age, City, and Occupation (Day 1 First Task only) to earn +100.00 Birr.', clickTitle: 'Daily Click & Lucky Spin Bonus', negTitle: 'Grab Order & Negative Spin Special Offer' },
+      { grabTitle: 'Retail Electronics Grab Check-in', grabDesc: 'Complete 1 Grab order on the Grab page, then claim +100.00 Birr.', clickTitle: 'Express Click & Spin Challenge', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Fashion & Apparel Order Grab', grabDesc: 'Complete your Grab order mission on Grab page to earn +100.00 Birr.', clickTitle: 'Partner Link Click & Spin', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: 'Home Appliances Grab Mission', grabDesc: 'Complete Grab order settlement to unlock +100.00 Birr.', clickTitle: 'Midweek Click & Spin Reward', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Supermarket Bundle Grab Task', grabDesc: 'Finish Grab order verification for +100.00 Birr.', clickTitle: 'Daily Activity Click & Spin', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Digital Gadgets Grab Settlement', grabDesc: 'Complete Grab order task to receive +100.00 Birr.', clickTitle: 'Flash Click & Spin Mission', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: 'Weekly Merchant Grab Audit', grabDesc: 'Complete your weekly Grab order check for +100.00 Birr.', clickTitle: 'Weekend Click & Spin Bonus', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Mobile Accessories Grab Task', grabDesc: 'Complete Grab order on Grab screen to earn +100.00 Birr.', clickTitle: 'Quick Click & Spin Verification', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Kitchen & Living Grab Order', grabDesc: 'Complete Grab order settlement for +100.00 Birr.', clickTitle: 'Merchant Click & Spin Task', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: '10-Day Milestone Grab Mission', grabDesc: 'Complete Grab order task to claim +100.00 Birr.', clickTitle: 'Milestone Click & Spin Bonus', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Sports & Fitness Grab Order', grabDesc: 'Complete Grab order verification for +100.00 Birr.', clickTitle: 'Active Click & Spin Mission', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Beauty & Care Grab Settlement', grabDesc: 'Finish Grab order task on Grab page for +100.00 Birr.', clickTitle: 'Instant Click & Spin Reward', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: 'Office Supplies Grab Task', grabDesc: 'Complete Grab order settlement to earn +100.00 Birr.', clickTitle: 'Verified Click & Spin Task', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: '2-Week VIP Merchant Grab', grabDesc: 'Complete Grab order mission for +100.00 Birr.', clickTitle: 'VIP Click & Spin Bonus', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Mid-Month Express Grab Task', grabDesc: 'Complete Grab order on Grab screen to earn +100.00 Birr.', clickTitle: 'Mid-Month Click & Spin', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: 'Smart Home Devices Grab', grabDesc: 'Complete Grab order verification for +100.00 Birr.', clickTitle: 'Smart Click & Spin Mission', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Travel & Luggage Grab Order', grabDesc: 'Finish Grab order settlement to unlock +100.00 Birr.', clickTitle: 'Explorer Click & Spin Task', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Audio & Headphones Grab Task', grabDesc: 'Complete Grab order task for +100.00 Birr.', clickTitle: 'Prime Click & Spin Reward', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: 'Auto Parts & Tools Grab Mission', grabDesc: 'Complete Grab order on Grab screen for +100.00 Birr.', clickTitle: 'Turbo Click & Spin Bonus', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: '20-Day Gold Merchant Grab', grabDesc: 'Complete 20-Day Grab order settlement for +100.00 Birr.', clickTitle: 'Gold Click & Spin Challenge', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Books & Stationery Grab Task', grabDesc: 'Complete Grab order task to earn +100.00 Birr.', clickTitle: 'Daily Click & Spin Verification', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: 'Outdoor & Camping Grab Order', grabDesc: 'Finish Grab order settlement for +100.00 Birr.', clickTitle: 'Summit Click & Spin Mission', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Gaming Gear Grab Settlement', grabDesc: 'Complete Grab order on Grab page for +100.00 Birr.', clickTitle: 'Pro Click & Spin Bonus', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Luxury Watches Grab Mission', grabDesc: 'Complete Grab order verification for +100.00 Birr.', clickTitle: 'Elite Click & Spin Reward', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: '25-Day Platinum Grab Task', grabDesc: 'Complete Platinum Grab order task for +100.00 Birr.', clickTitle: 'Platinum Click & Spin Task', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Jewelry & Gifts Grab Order', grabDesc: 'Complete Grab order settlement to earn +100.00 Birr.', clickTitle: 'Diamond Click & Spin Bonus', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Health & Wellness Grab Task', grabDesc: 'Finish Grab order verification for +100.00 Birr.', clickTitle: 'Vital Click & Spin Mission', negTitle: 'Grab & Negative Spin Double Reward' },
+      { grabTitle: '4-Week Master Merchant Grab', grabDesc: 'Complete 4-Week Grab order task for +100.00 Birr.', clickTitle: 'Master Click & Spin Reward', negTitle: 'Grab & Negative Spin Special Offer' },
+      { grabTitle: 'Pre-Finale Express Grab Task', grabDesc: 'Complete Grab order on Grab screen for +100.00 Birr.', clickTitle: 'Express Click & Spin Task', negTitle: 'Grab & Negative Spin Multiplier Task' },
+      { grabTitle: 'Day 30 Grand Finale Grab Mission', grabDesc: 'Complete final Day 30 Grab order settlement for +100.00 Birr.', clickTitle: 'Day 30 Finale Click & Spin', negTitle: 'Day 30 Grab & Negative Spin Finale' }
+    ];
+
+    function getDayProgress(dayNum) {
+      const key = `dayTaskProgress_${currentPhone}_d${dayNum}`;
+      return JSON.parse(localStorage.getItem(key) || '{"t1":false,"t2":false,"t3":false}');
     }
 
-    function copyInviteLink() {
-      const code = localStorage.getItem('userInviteCode') || '849201';
-      const shareUrl = new URL(`register.html?invite=${code}`, window.location.href).href;
-      navigator.clipboard?.writeText(shareUrl);
-      showToast('Invitation link copied');
+    function saveDayProgress(dayNum, obj) {
+      const key = `dayTaskProgress_${currentPhone}_d${dayNum}`;
+      localStorage.setItem(key, JSON.stringify(obj));
     }
 
-    // Step 1 Click Task -> Pass (+100.00 Birr) & Go to Spin
-    document.getElementById('completeStep1Btn').addEventListener('click', () => {
-      const step1Key = `clickTaskPassed_${currentPhone}`;
-      const step1RewardKey = `clickTaskRewardPaid_${currentPhone}`;
-      if (localStorage.getItem(step1Key) !== 'true') {
-        localStorage.setItem(step1Key, 'true');
-        localStorage.setItem(`taskSpinStepCount_${currentPhone}`, '0');
-        const spinsKey = `userSpins_${currentPhone}`;
-        const curSpins = parseInt(localStorage.getItem(spinsKey) || '3', 10);
-        if (curSpins < 3) {
-          localStorage.setItem(spinsKey, '3');
-        }
-      }
-      if (localStorage.getItem(step1RewardKey) !== 'true') {
-        localStorage.setItem(step1RewardKey, 'true');
-        let bal = parseFloat(localStorage.getItem('userBalance') || '0');
-        let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
-        const cAmt = Number((JSON.parse(localStorage.getItem('appConfig') || '{}').taskControls?.clickTaskReward) ?? 100);
-        bal = +(bal + cAmt).toFixed(2);
-        earn = +(earn + cAmt).toFixed(2);
-        localStorage.setItem('userBalance', bal.toFixed(2));
-        localStorage.setItem('personalEarnings', earn.toFixed(2));
-        const cAmtToast = Number((JSON.parse(localStorage.getItem('appConfig') || '{}').taskControls?.clickTaskReward) ?? 100);
-        showToast(`Click Task Passed! +${cAmtToast.toFixed(2)} Birr credited & Spin unlocked`);
-      } else {
-        showToast('Click Task already claimed — go to Lucky Spin!');
-      }
-      renderTasks();
-    });
+    function creditUserReward(amount) {
+      let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
+      bal = +(bal + Number(amount)).toFixed(2);
+      earn = +(earn + Number(amount)).toFixed(2);
+      localStorage.setItem('userBalance', bal.toFixed(2));
+      localStorage.setItem('personalEarnings', earn.toFixed(2));
+    }
 
-    // Task 3 Easy Form Submission (Name, Age, City, Occupation)
-    document.getElementById('submitEasyFormBtn').addEventListener('click', () => {
-      const formKey = `userTaskForm_${currentPhone}`;
-      if (localStorage.getItem(formKey)) {
-        showToast('Form already submitted');
-        return;
-      }
-      const fullName = document.getElementById('taskFullName').value.trim();
-      const age = parseInt(document.getElementById('taskAge').value, 10);
-      const city = document.getElementById('taskCity').value.trim();
-      const occupation = document.getElementById('taskOccupation').value.trim();
+    // Day 1 Task 1: Member Info Form (ONLY on Day 1 First Task)
+    window.submitDay1FormTask = function () {
+      const prog = getDayProgress(1);
+      if (prog.t1) return;
+
+      const fullName = document.getElementById('d1FullName').value.trim();
+      const age = parseInt(document.getElementById('d1Age').value, 10);
+      const city = document.getElementById('d1City').value.trim();
+      const occupation = document.getElementById('d1Occupation').value.trim();
 
       if (!fullName) { showToast('Please enter your name'); return; }
       if (!(age >= 18 && age <= 99)) { showToast('Please enter a valid age (18-99)'); return; }
@@ -556,201 +448,258 @@
         reward: 100,
         submittedAt: new Date().toLocaleString()
       };
-      localStorage.setItem(formKey, JSON.stringify(formRecord));
-
-      // Also append to global list for Admin review
+      localStorage.setItem(`userTaskForm_${currentPhone}`, JSON.stringify(formRecord));
       const allForms = JSON.parse(localStorage.getItem('userTaskFormsList') || '[]');
       allForms.unshift(formRecord);
       localStorage.setItem('userTaskFormsList', JSON.stringify(allForms));
 
-      // Credit +25.00 Birr reward
-      let bal = parseFloat(localStorage.getItem('userBalance') || '0');
-      let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
-      bal = +(bal + 100).toFixed(2);
-      earn = +(earn + 100).toFixed(2);
-      localStorage.setItem('userBalance', bal.toFixed(2));
-      localStorage.setItem('personalEarnings', earn.toFixed(2));
+      prog.t1 = true;
+      saveDayProgress(1, prog);
+      creditUserReward(100);
+      showToast('Task 1 Completed! +100.00 Birr credited — Task 2 Unlocked!');
+      renderAllTaskUI();
+    };
 
-      showToast('Form submitted! +100.00 Birr credited');
-      renderTasks();
-    });
+    // Days 2-30 Task 1: Grab Task Claim (+100.00 Birr)
+    window.claimDailyGrabTask1 = function (dayNum) {
+      const prog = getDayProgress(dayNum);
+      if (prog.t1) return;
 
-    window.claimTaskReward = function (taskId) {
-      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
-      const task = tasks.find(t => t.id === taskId);
-      if (!task) return;
-
-      const claimedKey = `claimedTasks_${currentPhone}`;
-      const claimedIds = JSON.parse(localStorage.getItem(claimedKey) || '[]');
-      if (claimedIds.includes(taskId)) return;
-
-      const count = getValidInvitedCount();
-      if (count < Number(task.targetUsers || 1)) {
-        showToast('Invite target not reached yet');
+      const orders = JSON.parse(localStorage.getItem('ordersList') || '[]');
+      if (orders.length < 1) {
+        showToast('Please complete at least 1 Grab order on the Grab page first!');
         return;
       }
 
-      claimedIds.push(taskId);
-      localStorage.setItem(claimedKey, JSON.stringify(claimedIds));
-
-      let bal = parseFloat(localStorage.getItem('userBalance') || '0');
-      let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
-      bal = +(bal + Number(task.reward)).toFixed(2);
-      earn = +(earn + Number(task.reward)).toFixed(2);
-      localStorage.setItem('userBalance', bal.toFixed(2));
-      localStorage.setItem('personalEarnings', earn.toFixed(2));
-
-      showToast(`Claimed +${Number(task.reward).toFixed(2)} reward!`);
-      renderTasks();
+      prog.t1 = true;
+      saveDayProgress(dayNum, prog);
+      creditUserReward(100);
+      showToast(`Day ${dayNum} Task 1 Completed! +100.00 Birr credited — Task 2 Unlocked!`);
+      renderAllTaskUI();
     };
 
-    let activeTaskFilter = 'all';
-    document.querySelectorAll('[data-task-filter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeTaskFilter = btn.dataset.taskFilter;
-        document.querySelectorAll('[data-task-filter]').forEach(b => {
-          b.className = b.dataset.taskFilter === activeTaskFilter ? 'task-btn btn-invite' : 'task-btn btn-claimed';
-          b.style.height = '34px';
-          b.style.lineHeight = '34px';
-          b.style.fontSize = '12px';
+    // Days 1-30 Task 2: Only Click & Spinning (+100.00 Birr — Locked until Task 1 is completed)
+    window.completeTask2ClickAndSpin = function (dayNum) {
+      const prog = getDayProgress(dayNum);
+      if (!prog.t1) {
+        showToast('Locked! Complete Task 1 first.');
+        return;
+      }
+      if (!prog.t2) {
+        prog.t2 = true;
+        saveDayProgress(dayNum, prog);
+        creditUserReward(100);
+
+        localStorage.setItem(`clickTaskPassed_${currentPhone}`, 'true');
+        const spinsKey = `userSpins_${currentPhone}`;
+        const curSpins = parseInt(localStorage.getItem(spinsKey) || '0', 10);
+        if (curSpins < 2) {
+          localStorage.setItem(spinsKey, '2');
+        }
+        showToast(`Day ${dayNum} Task 2 Completed! +100.00 Birr credited — Task 3 Unlocked!`);
+        renderAllTaskUI();
+      }
+      window.location.href = 'spin.html';
+    };
+
+    // Days 1-30 Task 3: Only Spinning beside Grab -> Orders Negative Spin (Locked until Task 2 is completed)
+    window.triggerTask3NegativeSpin = function (dayNum) {
+      const prog = getDayProgress(dayNum);
+      if (!prog.t2) {
+        showToast('Locked! Complete Task 2 first.');
+        return;
+      }
+      prog.t3 = true;
+      saveDayProgress(dayNum, prog);
+
+      localStorage.setItem(`forceTaskNegativeSpin_${currentPhone}`, 'true');
+      const spinsKey = `userSpins_${currentPhone}`;
+      const curSpins = parseInt(localStorage.getItem(spinsKey) || '0', 10);
+      localStorage.setItem(spinsKey, String(Math.max(1, curSpins)));
+      window.location.href = 'spin.html';
+    };
+
+    function renderDayStrip() {
+      const strip = document.getElementById('dayStrip');
+      let html = '';
+      for (let d = 1; d <= 30; d++) {
+        const p = getDayProgress(d);
+        const allDone = p.t1 && p.t2 && p.t3;
+        html += `<button type="button" class="day-pill ${d === selectedDay ? 'active' : ''} ${allDone ? 'completed' : ''}" data-day="${d}">Day ${d}${allDone ? ' ✓' : ''}</button>`;
+      }
+      strip.innerHTML = html;
+      strip.querySelectorAll('.day-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDay = parseInt(btn.dataset.day, 10);
+          renderAllTaskUI();
         });
-        renderTasks();
       });
-    });
+    }
 
-    function renderTasks() {
-      const count = getValidInvitedCount();
-      document.getElementById('invitedCount').textContent = count;
+    function renderSelectedDayTasks() {
+      const dayNum = selectedDay;
+      const theme = thirtyDayThemes[dayNum - 1] || thirtyDayThemes[0];
+      const prog = getDayProgress(dayNum);
 
-      // Render 100-Birr 2-chance quota
-      const hundredUsed = parseInt(localStorage.getItem(`userHundredWins_${currentPhone}`) || '0', 10);
-      document.getElementById('hundredQuotaLabel').textContent = `${Math.min(hundredUsed, 1)} / 1`;
+      document.getElementById('activeDayHeader').textContent = `Day ${dayNum} / 30`;
 
-      // Render Step 1 & Step 2 status
-      const step1Passed = localStorage.getItem(`clickTaskPassed_${currentPhone}`) === 'true';
-      const taskHundredDone = localStorage.getItem(`taskHundredAwarded_${currentPhone}`) === 'true';
-      const step1Badge = document.getElementById('step1Badge');
-      const step1Btn = document.getElementById('completeStep1Btn');
-      const step2Badge = document.getElementById('step2Badge');
-      const step2Text = document.getElementById('step2StatusText');
+      const t2Unlocked = Boolean(prog.t1);
+      const t3Unlocked = Boolean(prog.t2);
 
-      if (step1Passed) {
-        step1Badge.textContent = 'Passed';
-        step1Badge.className = 'step-badge done';
-        step1Btn.textContent = 'Step 1 Passed ✓';
-        step1Btn.className = 'task-btn btn-claimed';
-
-        step2Badge.textContent = taskHundredDone ? '100 Birr Won' : 'Unlocked';
-        step2Badge.className = taskHundredDone ? 'step-badge done' : 'step-badge';
-        step2Text.textContent = taskHundredDone
-          ? 'You received your +100.00 Birr reward! You can continue spinning.'
-          : 'Unlocked! Spin now — your 2nd or 3rd spin will award +100.00 Birr.';
-      }
-
-      const cfgAll = JSON.parse(localStorage.getItem('appConfig') || '{}');
-      const tCtrl = cfgAll.taskControls || {
-        clickTaskEnabled: true,
-        clickTaskReward: 100,
-        formTaskEnabled: true,
-        formTaskReward: 100
-      };
-      const clickRewAmt = Number(tCtrl.clickTaskReward ?? 100);
-      const formRewAmt = Number(tCtrl.formTaskReward ?? 100);
-
-      const spinCard = document.getElementById('twoStepSpinTaskCard');
-      const formCard = document.getElementById('easyFormTaskCard');
-      const customBox = document.getElementById('tasksContainer');
-
-      if (spinCard) {
-        spinCard.style.display = (tCtrl.clickTaskEnabled !== false && activeTaskFilter !== 'form') ? 'block' : 'none';
-        const rewBadge = spinCard.querySelector('.task-reward');
-        if (rewBadge) rewBadge.textContent = `+${clickRewAmt.toFixed(2)} Birr`;
-      }
-
-      if (formCard) {
-        formCard.style.display = (tCtrl.formTaskEnabled !== false && activeTaskFilter !== 'spin') ? 'block' : 'none';
-        const fBadge = formCard.querySelector('.task-reward');
-        if (fBadge) fBadge.textContent = `+${formRewAmt.toFixed(2)} Birr`;
-        const fBtn = document.getElementById('submitEasyFormBtn');
-        if (fBtn && !localStorage.getItem(`userTaskForm_${currentPhone}`)) {
-          fBtn.textContent = `Submit Form & Claim +${formRewAmt.toFixed(2)} Birr`;
+      // TASK 1 HTML (Day 1 = Easy Name/Age Form ONLY on Day 1 First Task; Days 2..30 = Grab Order Task)
+      let task1BodyHtml = '';
+      if (dayNum === 1) {
+        if (prog.t1) {
+          const savedForm = JSON.parse(localStorage.getItem(`userTaskForm_${currentPhone}`) || '{}');
+          task1BodyHtml = `
+            <div style="background:#ecfdf5;border:1px solid #86efac;border-radius:8px;padding:10px 12px;font-size:13px;color:#065f46;">
+              <strong>Completed &amp; Paid (+100.00 Birr)</strong><br>
+              Name: ${savedForm.fullName || 'Verified'} &bull; Age: ${savedForm.age || '-'} &bull; City: ${savedForm.city || '-'}
+            </div>
+          `;
+        } else {
+          task1BodyHtml = `
+            <div class="form-field">
+              <label class="form-label" for="d1FullName">Full Name *</label>
+              <input type="text" id="d1FullName" class="form-input" placeholder="Enter your full name">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="d1Age">Age *</label>
+              <input type="number" id="d1Age" class="form-input" min="18" max="99" placeholder="Enter your age (e.g. 25)">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="d1City">City / Region *</label>
+              <input type="text" id="d1City" class="form-input" placeholder="e.g. Adama / Addis Ababa">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="d1Occupation">Occupation / Interest</label>
+              <input type="text" id="d1Occupation" class="form-input" placeholder="e.g. Merchant / Student">
+            </div>
+            <button type="button" class="task-btn btn-claim" onclick="submitDay1FormTask()">Submit Form &amp; Earn +100.00 Birr</button>
+          `;
+        }
+      } else {
+        if (prog.t1) {
+          task1BodyHtml = `<button type="button" class="task-btn btn-claimed" disabled>Task 1 Completed (+100.00 Birr Paid)</button>`;
+        } else {
+          task1BodyHtml = `
+            <div class="dual-btn-row">
+              <a href="grab.html" class="task-btn btn-invite">Go to Grab</a>
+              <button type="button" class="task-btn btn-claim" onclick="claimDailyGrabTask1(${dayNum})">Claim +100.00 Birr</button>
+            </div>
+          `;
         }
       }
-      if (customBox) {
-        customBox.style.display = activeTaskFilter === 'spin' ? 'none' : 'block';
-      }
 
-      // Render Task 3 Easy Form status
-      const savedForm = JSON.parse(localStorage.getItem(`userTaskForm_${currentPhone}`) || 'null');
-      if (savedForm) {
-        document.getElementById('easyFormFields').style.display = 'none';
-        const doneBox = document.getElementById('easyFormDoneBox');
-        doneBox.style.display = 'block';
-        doneBox.innerHTML = `<strong>Completed &amp; Paid (+${Number(savedForm.reward || formRewAmt).toFixed(2)} Birr)</strong><br>Name: ${savedForm.fullName} &bull; Age: ${savedForm.age} &bull; City: ${savedForm.city}`;
-      }
-
-      // Render all 15 spinning chances under Task
-      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
-      const prizes = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length >= 15)
-        ? cfg.spinConfig.prizes
-        : default15Chances;
-
-      document.getElementById('taskSpinChancesGrid').innerHTML = prizes.map((p, i) => {
-        const isHundred = Number(p.value) === 100;
-        return `
-          <div class="chance-pill ${isHundred ? 'hundred' : ''}">
-            <span style="width:8px;height:8px;border-radius:50%;background:${p.color || '#3b82f6'};flex-shrink:0;"></span>
-            <span>#${i + 1} ${p.label}</span>
+      // TASK 2 HTML (Only Click & Spinning — Locked until Task 1 is completed)
+      let task2BodyHtml = '';
+      if (!t2Unlocked) {
+        task2BodyHtml = `<button type="button" class="task-btn btn-locked" disabled>Locked &mdash; Complete Task 1 First</button>`;
+      } else if (prog.t2) {
+        task2BodyHtml = `
+          <div class="dual-btn-row">
+            <button type="button" class="task-btn btn-claimed" disabled>+100.00 Paid ✓</button>
+            <a href="spin.html" class="task-btn btn-invite">Open Spin</a>
           </div>
         `;
-      }).join('');
+      } else {
+        task2BodyHtml = `<button type="button" class="task-btn btn-claim" onclick="completeTask2ClickAndSpin(${dayNum})">Click Task (+100.00 Birr) &amp; Go to Spin</button>`;
+      }
 
-      // Render Admin-published tasks
+      // TASK 3 HTML (Only Spinning beside Grab — Orders Negative Spin — Locked until Task 2 is completed)
+      let task3BodyHtml = '';
+      if (!t3Unlocked) {
+        task3BodyHtml = `<button type="button" class="task-btn btn-locked" disabled>Locked &mdash; Complete Task 2 First</button>`;
+      } else {
+        task3BodyHtml = `
+          <div class="dual-btn-row">
+            <a href="grab.html" class="task-btn btn-invite">Grab Order</a>
+            <button type="button" class="task-btn btn-neg" onclick="triggerTask3NegativeSpin(${dayNum})">${prog.t3 ? 'Spin Again (2x Offer)' : 'Start Negative Spin'}</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('dailyTasksContainer').innerHTML = `
+        <!-- Task 1 (100.00 Birr) -->
+        <div class="task-card">
+          <div class="task-top">
+            <div>
+              <span class="task-step-tag ${prog.t1 ? 'done' : ''}">${prog.t1 ? 'Task 1 Completed' : 'Task 1 • Open'}</span>
+              <div class="task-title">${theme.grabTitle}</div>
+            </div>
+            <span class="task-reward">+100.00 Birr</span>
+          </div>
+          <div class="task-desc">${theme.grabDesc}</div>
+          ${task1BodyHtml}
+        </div>
+
+        <!-- Task 2 (100.00 Birr — Locked until Task 1 complete) -->
+        <div class="task-card ${!t2Unlocked ? 'locked' : ''}">
+          <div class="task-top">
+            <div>
+              <span class="task-step-tag ${prog.t2 ? 'done' : (!t2Unlocked ? 'lock' : '')}">${prog.t2 ? 'Task 2 Completed' : (!t2Unlocked ? 'Locked • Complete Task 1' : 'Task 2 • Unlocked')}</span>
+              <div class="task-title">${theme.clickTitle}</div>
+            </div>
+            <span class="task-reward">+100.00 Birr</span>
+          </div>
+          <div class="task-desc">Click to verify &amp; spin the wheel. Unlocks only after completing Task 1.</div>
+          ${task2BodyHtml}
+        </div>
+
+        <!-- Task 3 (Only Spinning beside Grab — Negative Spin — Locked until Task 2 complete) -->
+        <div class="task-card ${!t3Unlocked ? 'locked' : ''}">
+          <div class="task-top">
+            <div>
+              <span class="task-step-tag ${prog.t3 ? 'done' : (!t3Unlocked ? 'lock' : '')}">${prog.t3 ? 'Task 3 Active' : (!t3Unlocked ? 'Locked • Complete Task 2' : 'Task 3 • Unlocked')}</span>
+              <div class="task-title">${theme.negTitle}</div>
+            </div>
+            <span class="task-reward" style="background:#fef2f2;color:#dc2626;">Negative Spin + 2x</span>
+          </div>
+          <div class="task-desc">Complete Grab &amp; trigger the Negative Spin Special Reward (deposit same amount to multiply). Unlocks after Task 2.</div>
+          ${task3BodyHtml}
+        </div>
+      `;
+    }
+
+    function renderCustomAdminTasks() {
       const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]').filter(t => t.active !== false);
-      const container = document.getElementById('tasksContainer');
-      const claimedIds = JSON.parse(localStorage.getItem(`claimedTasks_${currentPhone}`) || '[]');
-
-      container.innerHTML = tasks.map(t => {
-        const target = Math.max(1, Number(t.targetUsers || 1));
-        const pct = Math.min(100, Math.round((count / target) * 100));
-        const isClaimed = claimedIds.includes(t.id);
-        const canClaim = count >= target && !isClaimed;
-
-        let btnHtml = `<button type="button" class="task-btn btn-invite" onclick="copyInviteLink()">Invite Now</button>`;
-        if (isClaimed) {
-          btnHtml = `<button type="button" class="task-btn btn-claimed" disabled>Reward Claimed</button>`;
-        } else if (canClaim) {
-          btnHtml = `<button type="button" class="task-btn btn-claim" onclick="claimTaskReward('${t.id}')">Claim +${Number(t.reward).toFixed(2)}</button>`;
-        }
-
-        return `
-          <div class="task-card">
-            <div class="task-top">
+      const box = document.getElementById('customAdminTasksContainer');
+      if (!tasks.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = tasks.map(t => `
+        <div class="task-card">
+          <div class="task-top">
+            <div>
+              <span class="task-step-tag">${t.taskType || 'Bonus Task'}</span>
               <div class="task-title">${t.title}</div>
-              <span class="task-reward">+${Number(t.reward).toFixed(2)}</span>
             </div>
-            <div class="task-desc">${t.description || `Invite ${target} valid user(s) to unlock this bonus reward.`}</div>
-            <div class="progress-wrap">
-              <div class="progress-meta">
-                <span>Progress</span>
-                <span><strong>${Math.min(count, target)}</strong> / ${target} people</span>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width:${pct}%"></div>
-              </div>
-            </div>
-            ${btnHtml}
+            <span class="task-reward">+${Number(t.reward).toFixed(2)} Birr</span>
           </div>
-        `;
-      }).join('');
+          <div class="task-desc">${t.description || ''}</div>
+          <a href="grab.html" class="task-btn btn-invite">Start Task</a>
+        </div>
+      `).join('');
     }
 
-    renderTasks();
-    if (window.AppBridge && typeof window.AppBridge.pullNow === 'function') {
-      window.AppBridge.pullNow().then(renderTasks);
+    function renderAllTaskUI() {
+      renderDayStrip();
+      renderSelectedDayTasks();
+      renderCustomAdminTasks();
     }
-    window.addEventListener('storage', renderTasks);
-    setInterval(renderTasks, 1500);
+
+    const initCfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+    if (initCfg.taskControls && Number(initCfg.taskControls.activeDay) >= 1 && Number(initCfg.taskControls.activeDay) <= 30) {
+      selectedDay = Number(initCfg.taskControls.activeDay);
+    }
+
+    renderAllTaskUI();
+    if (window.AppBridge && typeof window.AppBridge.pullNow === 'function') {
+      window.AppBridge.pullNow().then(renderAllTaskUI);
+    }
+    window.addEventListener('storage', renderAllTaskUI);
+    setInterval(renderAllTaskUI, 1500);
   </script>
   <script src="i18n.js"></script>
 </body>
