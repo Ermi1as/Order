@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Control Panel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    color: #0f172a;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f5f7fb;
+    position: relative;
+    padding-bottom: 76px;
+  }
+
+  /* Login Overlay */
+  .login-gate {
+    position: fixed;
+    inset: 0;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .login-gate.hidden { display: none; }
+
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  .login-head {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    padding: 26px 20px;
+    text-align: center;
+  }
+  .login-head h1 { font-size: 22px; margin-bottom: 4px; }
+  .login-head p { font-size: 13px; opacity: 0.9; }
+  .login-body { padding: 20px; }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    height: 48px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-title { font-size: 17px; font-weight: bold; }
+  .topbar-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* Views */
+  .view { display: none; padding: 14px; }
+  .view.active { display: block; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .kpi-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+  .kpi-val { font-size: 20px; font-weight: bold; color: #0f172a; }
+  .kpi-val.accent { color: #2563eb; }
+  .kpi-val.warn { color: #ea580c; }
+
+  /* Card Container */
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Forms */
+  .field-label {
+    display: block;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .field-input, .field-textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .field-textarea { min-height: 70px; resize: vertical; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 0;
+    font: bold 13px "Times New Roman", Times, serif;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-full { width: 100%; }
+  .btn-primary {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+  }
+  .btn-approve { background: #16a34a; color: #fff; height: 30px; font-size: 12px; }
+  .btn-reject { background: #dc2626; color: #fff; height: 30px; font-size: 12px; }
+  .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #1e293b; height: 30px; font-size: 12px; }
+
+  /* Request / User List Items */
+  .item-row {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 12px 0;
+  }
+  .item-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .item-id { font-weight: bold; font-size: 14px; color: #0f172a; }
+  .item-meta { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+  .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+  }
+  .badge-pending { background: #fff7ed; color: #ea580c; }
+  .badge-approved, .badge-completed, .badge-active { background: #ecfdf5; color: #16a34a; }
+  .badge-rejected, .badge-blocked { background: #fef2f2; color: #dc2626; }
+
+  /* Sub-tabs */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sub-tab {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font: bold 13px "Times New Roman", Times, serif;
+    color: #475569;
+    cursor: pointer;
+  }
+  .sub-tab.active {
+    background: #3d85d6;
+    border-color: #3d85d6;
+    color: #fff;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    height: 60px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 25;
+  }
+  .nav-btn {
+    background: none;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font: 11px "Times New Roman", Times, serif;
+    color: #64748b;
+    cursor: pointer;
+  }
+  .nav-btn.active { color: #2563eb; font-weight: bold; }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 120;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <!-- Admin Login Gate -->
+  <div class="login-gate" id="adminLoginGate">
+    <div class="login-card">
+      <div class="login-head">
+        <h1>Admin Control Panel</h1>
+        <p>Manage Users, Balances, Recharges, Withdrawals &amp; Rates</p>
+      </div>
+      <div class="login-body">
+        <label class="field-label" for="adminUser">Admin Username</label>
+        <input type="text" id="adminUser" class="field-input" value="admin" placeholder="admin">
+
+        <label class="field-label" for="adminPass">Admin Password</label>
+        <input type="password" id="adminPass" class="field-input" value="admin123" placeholder="admin123">
+
+        <button type="button" class="btn btn-primary btn-full" id="adminLoginBtn">Sign In to Admin</button>
+        <p style="font-size:12px;color:#64748b;margin-top:10px;text-align:center;">
+          Default credentials: <strong>admin</strong> / <strong>admin123</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin App -->
+  <div class="app-shell">
+    <header class="topbar">
+      <span class="topbar-title" id="headerTitle">Admin Overview</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="home.html" target="_blank" class="topbar-link">Open User App</a>
+        <button type="button" id="adminLogoutBtn" class="topbar-link" style="border:0;cursor:pointer;">Exit</button>
+      </div>
+    </header>
+
+    <!-- 1. Overview Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Wallet Balance</div>
+          <div class="kpi-val accent" id="kpiBalance">0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Commission Rate</div>
+          <div class="kpi-val" id="kpiRate">20%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Recharges</div>
+          <div class="kpi-val warn" id="kpiPendingRcg">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Withdrawals</div>
+          <div class="kpi-val warn" id="kpiPendingWd">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Balance Adjustment (Active User)</div>
+        <label class="field-label">Set User Balance (ETB / USD)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="quickBalanceInput" class="field-input" style="margin-bottom:0;" placeholder="e.g. 500">
+          <button type="button" class="btn btn-primary" id="saveQuickBalanceBtn">Update</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Orders Activity</div>
+        <div id="dashboardOrdersList" style="font-size:13px;color:#475569;">No orders recorded yet.</div>
+      </div>
+    </section>
+
+    <!-- 2. Approvals (Recharge & Withdrawal) -->
+    <section class="view" id="view-approvals">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" data-sub="rcg">Recharge Requests</button>
+        <button type="button" class="sub-tab" data-sub="wd">Withdrawal Requests</button>
+      </div>
+
+      <div class="card" id="rcgCard">
+        <div class="card-title">
+          <span>Recharge Queue</span>
+          <button type="button" class="btn btn-outline" id="demoRcgBtn">+ Simulate Request</button>
+        </div>
+        <div id="rcgList"></div>
+      </div>
+
+      <div class="card" id="wdCard" style="display:none;">
+        <div class="card-title">
+          <span>Withdrawal Queue</span>
+          <button type="button" class="btn btn-outline" id="demoWdBtn">+ Simulate Request</button>
+        </div>
+        <div id="wdList"></div>
+      </div>
+    </section>
+
+    <!-- 3. Users & Orders Management -->
+    <section class="view" id="view-users">
+      <div class="card">
+        <div class="card-title">Registered Accounts</div>
+        <div id="usersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>All Grab Orders</span>
+          <button type="button" class="btn btn-outline" id="clearOrdersBtn">Reset Orders</button>
+        </div>
+        <div id="adminAllOrders"></div>
+      </div>
+    </section>
+
+    <!-- 4. System Settings -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-title">Platform Rules &amp; Announcements</div>
+
+        <label class="field-label" for="cfgCommission">Grab Commission Percentage (%)</label>
+        <input type="number" id="cfgCommission" class="field-input" min="1" max="100" value="20">
+
+        <label class="field-label" for="cfgNotice">Home Announcement Ticker Text</label>
+        <textarea id="cfgNotice" class="field-textarea">Welcome! Complete daily tasks to earn instant 20% commission rewards.</textarea>
+
+        <button type="button" class="btn btn-primary btn-full" id="saveSettingsBtn">Save &amp; Apply to User App</button>
+      </div>
+    
+      <div class="card">
+        <div class="card-title">
+          <span>Home Banner Photos (<span id="bannerCountBadge">0</span>)</span>
+          <button type="button" class="btn btn-outline" id="resetBannersBtn">Reset Default</button>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">
+          Upload 10+ photos from your device or paste image URLs. Users can swipe/scroll through all photos on the Home screen.
+        </p>
+
+        <label class="field-label" for="bannerFileInput">Upload Photos (Select 1 or multiple)</label>
+        <input type="file" id="bannerFileInput" accept="image/*" multiple class="field-input" style="padding:6px;">
+
+        <label class="field-label" for="bannerUrlInput">Or Add Image URL</label>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="url" id="bannerUrlInput" class="field-input" style="margin-bottom:0;" placeholder="https://example.com/photo.jpg">
+          <button type="button" class="btn btn-primary" id="addBannerUrlBtn">Add</button>
+        </div>
+
+        <div id="adminBannerList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;"></div>
+      </div>
+
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-view="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="approvals">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <span>Approvals</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="users">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>Users &amp; Orders</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Auth handling
+    const gate = document.getElementById('adminLoginGate');
+    if (localStorage.getItem('adminLoggedIn') === 'true') {
+      gate.classList.add('hidden');
+    }
+
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value;
+      if (u === 'admin' && p === 'admin123') {
+        localStorage.setItem('adminLoggedIn', 'true');
+        gate.classList.add('hidden');
+    
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+      } else {
+        showToast('Invalid admin credentials');
+      }
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('adminLoggedIn');
+      gate.classList.remove('hidden');
+    });
+
+    // Navigation switching
+    const titles = {
+      dashboard: 'Admin Overview',
+      approvals: 'Finance Approvals',
+      users: 'Users & Orders',
+      settings: 'Platform Settings'
+    };
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.view;
+        document.getElementById('view-' + target).classList.add('active');
+        document.getElementById('headerTitle').textContent = titles[target];
+    
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+      });
+    });
+
+    // Approvals sub-tabs
+    document.querySelectorAll('.sub-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const sub = tab.dataset.sub;
+        document.getElementById('rcgCard').style.display = sub === 'rcg' ? 'block' : 'none';
+        document.getElementById('wdCard').style.display = sub === 'wd' ? 'block' : 'none';
+      });
+    });
+
+    // Quick balance update
+    document.getElementById('saveQuickBalanceBtn').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('quickBalanceInput').value);
+      if (isNaN(val) || val < 0) { showToast('Enter a valid balance'); return; }
+      localStorage.setItem('userBalance', val.toFixed(2));
+      document.getElementById('quickBalanceInput').value = '';
+      showToast('User balance updated');
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    });
+
+    // Recharge Approval Actions
+    window.handleRecharge = function (id, action) {
+      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      const item = reqs.find(r => r.id === id);
+      if (!item || item.status !== 'pending') return;
+
+      item.status = action;
+      if (action === 'approved') {
+        let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+        bal = +(bal + Number(item.amount)).toFixed(2);
+        localStorage.setItem('userBalance', bal.toFixed(2));
+      }
+      localStorage.setItem('rechargeRequests', JSON.stringify(reqs));
+      showToast(`Recharge ${action}`);
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    };
+
+    // Withdrawal Approval Actions
+    window.handleWithdrawal = function (id, action) {
+      const reqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      const item = reqs.find(r => r.id === id);
+      if (!item || item.status !== 'pending') return;
+
+      item.status = action;
+      if (action === 'rejected') {
+        // Refund held amount back to user balance
+        let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+        bal = +(bal + Number(item.amount)).toFixed(2);
+        localStorage.setItem('userBalance', bal.toFixed(2));
+      }
+      localStorage.setItem('withdrawalRequests', JSON.stringify(reqs));
+      showToast(`Withdrawal ${action}`);
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    };
+
+    // User Block/Unblock & PIN Reset
+    window.toggleUserBlock = function (phone) {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (!users[phone]) return;
+      users[phone].blocked = !users[phone].blocked;
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      showToast(users[phone].blocked ? 'User suspended' : 'User activated');
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    };
+
+    // Simulate Requests for easy testing
+    document.getElementById('demoRcgBtn').addEventListener('click', () => {
+      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      reqs.unshift({
+        id: 'RCG-' + Math.floor(10000 + Math.random() * 90000),
+        phone: localStorage.getItem('userPhone') || '09453459459',
+        amount: 300,
+        method: 'Online Top-up',
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('rechargeRequests', JSON.stringify(reqs));
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    });
+
+    document.getElementById('demoWdBtn').addEventListener('click', () => {
+      const reqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      reqs.unshift({
+        id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
+        phone: localStorage.getItem('userPhone') || '09453459459',
+        amount: 150,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('withdrawalRequests', JSON.stringify(reqs));
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    });
+
+    // Reset Orders
+    document.getElementById('clearOrdersBtn').addEventListener('click', () => {
+      localStorage.setItem('ordersList', '[]');
+      localStorage.setItem('frozenAmount', '0.00');
+      localStorage.setItem('completedOrders', '0');
+      localStorage.setItem('pendingOrders', '0');
+      showToast('Orders reset');
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    });
+
+    // Save Settings
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const rate = parseFloat(document.getElementById('cfgCommission').value) || 20;
+      const notice = document.getElementById('cfgNotice').value.trim();
+      const existingCfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      localStorage.setItem('appConfig', JSON.stringify({
+        ...existingCfg,
+        commissionRate: rate,
+        noticeText: notice
+      }));
+      showToast('Settings saved & synced');
+  
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    });
+
+    function renderAll() {
+      const bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const rcgReqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      const orders = JSON.parse(localStorage.getItem('ordersList') || '[]');
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+
+      document.getElementById('kpiBalance').textContent = bal.toFixed(2);
+      document.getElementById('kpiRate').textContent = (cfg.commissionRate || 20) + '%';
+      document.getElementById('kpiPendingRcg').textContent = rcgReqs.filter(r => r.status === 'pending').length;
+      document.getElementById('kpiPendingWd').textContent = wdReqs.filter(w => w.status === 'pending').length;
+
+      if (cfg.commissionRate) document.getElementById('cfgCommission').value = cfg.commissionRate;
+      if (cfg.noticeText) document.getElementById('cfgNotice').value = cfg.noticeText;
+      renderBannerManager();
+
+      // Render Recharges
+      const rcgEl = document.getElementById('rcgList');
+      rcgEl.innerHTML = rcgReqs.length ? rcgReqs.map(r => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${r.id} &bull; ${r.phone}</span>
+            <span class="badge badge-${r.status}">${r.status}</span>
+          </div>
+          <div class="item-meta">Amount: <strong>${Number(r.amount).toFixed(2)}</strong> &bull; ${r.method} &bull; ${r.time}</div>
+          ${r.status === 'pending' ? `
+            <div class="item-actions">
+              <button type="button" class="btn btn-approve" onclick="handleRecharge('${r.id}', 'approved')">Approve &amp; Credit</button>
+              <button type="button" class="btn btn-reject" onclick="handleRecharge('${r.id}', 'rejected')">Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div style="font-size:13px;color:#64748b;">No recharge requests.</div>';
+
+      // Render Withdrawals
+      const wdEl = document.getElementById('wdList');
+      wdEl.innerHTML = wdReqs.length ? wdReqs.map(w => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${w.id} &bull; ${w.phone}</span>
+            <span class="badge badge-${w.status}">${w.status}</span>
+          </div>
+          <div class="item-meta">Amount: <strong>${Number(w.amount).toFixed(2)}</strong> &bull; ${w.time}</div>
+          ${w.status === 'pending' ? `
+            <div class="item-actions">
+              <button type="button" class="btn btn-approve" onclick="handleWithdrawal('${w.id}', 'approved')">Mark Paid</button>
+              <button type="button" class="btn btn-reject" onclick="handleWithdrawal('${w.id}', 'rejected')">Reject &amp; Refund</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div style="font-size:13px;color:#64748b;">No withdrawal requests.</div>';
+
+      // Render Users
+      const phones = Object.keys(users);
+      if (phones.length === 0) {
+        users['09453459459'] = { inviteCode: '849201', blocked: false };
+      }
+      document.getElementById('usersList').innerHTML = Object.entries(users).map(([ph, u]) => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${ph}</span>
+            <span class="badge ${u.blocked ? 'badge-blocked' : 'badge-active'}">${u.blocked ? 'Blocked' : 'Active'}</span>
+          </div>
+          <div class="item-meta">Invite Code: ${u.inviteCode || '849201'}</div>
+          <div class="item-actions">
+            <button type="button" class="btn ${u.blocked ? 'btn-approve' : 'btn-reject'}" onclick="toggleUserBlock('${ph}')">
+              ${u.blocked ? 'Unblock User' : 'Suspend User'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Orders
+      const ordersMarkup = orders.length ? orders.map(o => `
+        <div class="item-row">
+          <div class="item-top">
+            <span class="item-id">${o.id}</span>
+            <span class="badge badge-${o.status}">${o.status}</span>
+          </div>
+          <div class="item-meta">Order: ${Number(o.amount).toFixed(2)} &bull; Commission: +${Number(o.commission).toFixed(2)} &bull; ${o.time}</div>
+        </div>
+      `).join('') : '<div style="font-size:13px;color:#64748b;">No grab orders yet.</div>';
+
+      document.getElementById('dashboardOrdersList').innerHTML = ordersMarkup;
+      document.getElementById('adminAllOrders').innerHTML = ordersMarkup;
+    }
+
+
+    // Banner Photos Manager (Supports 10+ compressed images in localStorage)
+    const defaultAdminBanners = [
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#2563eb"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text></svg>`),
+      "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><rect width="348" height="155" fill="#0f766e"/><text x="24" y="75" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text></svg>`)
+    ];
+
+    function getBannerList() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0
+        ? cfg.bannerImages
+        : [...defaultAdminBanners];
+    }
+
+    function saveBannerList(list) {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      cfg.bannerImages = list;
+      localStorage.setItem('appConfig', JSON.stringify(cfg));
+      renderBannerManager();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.moveBanner = function (idx, dir) {
+      const list = getBannerList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveBannerList(list);
+    };
+
+    window.removeBanner = function (idx) {
+      const list = getBannerList();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 banner image');
+        return;
+      }
+      list.splice(idx, 1);
+      saveBannerList(list);
+      showToast('Photo removed');
+    };
+
+    function renderBannerManager() {
+      const list = getBannerList();
+      document.getElementById('bannerCountBadge').textContent = `${list.length} photos`;
+      const container = document.getElementById('adminBannerList');
+      container.innerHTML = list.map((src, i) => `
+        <div style="display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;background:#f8fafc;">
+          <img src="${src}" alt="Slide ${i + 1}" style="width:74px;height:38px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#cbd5e1;">
+          <div style="flex:1;font-size:12px;color:#334155;">Slide #${i + 1}</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, -1)" ${i === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="btn btn-outline" style="padding:0 8px;height:28px;" onclick="moveBanner(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="btn btn-reject" style="padding:0 8px;height:28px;" onclick="removeBanner(${i})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('bannerFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Processing ${files.length} photo(s)...`);
+      try {
+        const compressed = await Promise.all(files.map(compressImageFile));
+        const list = getBannerList();
+        saveBannerList([...list, ...compressed]);
+        showToast(`Added ${compressed.length} photo(s)`);
+      } catch (err) {
+        showToast('Could not process image(s)');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('addBannerUrlBtn').addEventListener('click', () => {
+      const urlInput = document.getElementById('bannerUrlInput');
+      const url = urlInput.value.trim();
+      if (!url) { showToast('Enter an image URL'); return; }
+      const list = getBannerList();
+      list.push(url);
+      saveBannerList(list);
+      urlInput.value = '';
+      showToast('Banner URL added');
+    });
+
+    document.getElementById('resetBannersBtn').addEventListener('click', () => {
+      saveBannerList([...defaultAdminBanners]);
+      showToast('Banners reset to default');
+    });
+
+    renderBannerManager();
+    renderAll();
+    window.addEventListener('storage', renderAll);
+  </script>
+</body>
+</html>

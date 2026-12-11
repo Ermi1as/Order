@@ -359,7 +359,7 @@
       <section class="stats-card">
         <div class="card-top-row">
           <a href="order.html" class="collected-link">Amount Collected &rsaquo;</a>
-          <span class="commission-badge">Commission 20%</span>
+          <span class="commission-badge" id="commBadge">Commission 20%</span>
         </div>
 
         <div class="metrics-2col">
@@ -478,7 +478,7 @@
           <strong id="modalOrderAmt">0.00</strong>
         </div>
         <div class="modal-row">
-          <span>Commission (20%):</span>
+          <span id="modalCommLabel">Commission (20%):</span>
           <strong id="modalOrderComm" style="color:#ff8c3a;">0.00</strong>
         </div>
         <div class="modal-actions">
@@ -537,6 +537,11 @@
       localStorage.setItem('ordersList', JSON.stringify(ordersList));
     }
 
+    
+    const activeCfgRate = JSON.parse(localStorage.getItem('appConfig') || '{}').commissionRate || 20;
+    document.getElementById('commBadge').textContent = `Commission ${activeCfgRate}%`;
+    document.getElementById('modalCommLabel').textContent = `Commission (${activeCfgRate}%):`;
+
     renderStats();
 
     autoGrabBtn.addEventListener('click', () => {
@@ -560,7 +565,8 @@
 
       grabTimer = setTimeout(() => {
         const orderAmt = +(balance * 0.5).toFixed(2);
-        const commAmt = +(orderAmt * 0.20).toFixed(2);
+        const cfgRate = (JSON.parse(localStorage.getItem("appConfig") || "{}").commissionRate || 20) / 100;
+        const commAmt = +(orderAmt * cfgRate).toFixed(2);
         const newOrder = {
           id: '#ORD-' + Math.floor(1000 + Math.random() * 9000),
           amount: orderAmt,
@@ -573,7 +579,12 @@
         frozen = orderAmt;
         balance = +(balance - orderAmt).toFixed(2);
         saveAll();
-        renderStats();
+        
+    const activeCfgRate = JSON.parse(localStorage.getItem('appConfig') || '{}').commissionRate || 20;
+    document.getElementById('commBadge').textContent = `Commission ${activeCfgRate}%`;
+    document.getElementById('modalCommLabel').textContent = `Commission (${activeCfgRate}%):`;
+
+    renderStats();
 
         document.getElementById('modalOrderId').textContent = newOrder.id;
         document.getElementById('modalOrderAmt').textContent = newOrder.amount.toFixed(2);
@@ -611,7 +622,12 @@
       frozen = 0;
 
       saveAll();
-      renderStats();
+      
+    const activeCfgRate = JSON.parse(localStorage.getItem('appConfig') || '{}').commissionRate || 20;
+    document.getElementById('commBadge').textContent = `Commission ${activeCfgRate}%`;
+    document.getElementById('modalCommLabel').textContent = `Commission (${activeCfgRate}%):`;
+
+    renderStats();
       orderModal.classList.remove('open');
       showToast('Order completed! Commission added.');
     });

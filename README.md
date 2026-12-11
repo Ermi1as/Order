@@ -1,18 +1,18 @@
-# Mobile Web App (GitHub Pages Ready)
+# Mobile Web App + Admin Control Panel (GitHub Pages Ready)
 
-Complete multi-screen mobile web application with client-side authentication, wallet recharge/withdrawal, order grabbing, and order history synced via `localStorage`.
+Complete multi-screen mobile web application paired with an **Admin Control Panel** (`admin.html`), synced via `localStorage` for instant deployment on GitHub Pages.
 
-## Included Pages
-- `index.html` — Login screen (GitHub Pages entry point)
-- `register.html` — Registration screen with phone, password, 6-digit payment PIN, and referral link support (`?invite=CODE`)
-- `home.html` — Welcome dashboard with banner, quick actions, live balance summary, and Honor Roll
-- `recharge.html` — Top-up screen with preset amounts (`100`, `300`, `800`) and payment method selection
-- `grab.html` — Order matching & 20% commission screen (`Auto - Grab` / `Stop Grab`)
-- `order.html` — Order records filtered by `Pending`, `Completed`, and `Settlement`
-- `account.html` — Account Details (`Bill` tab) with referral link copy, balance card, withdrawal modal, and sign-out
+## Included Files
+- `index.html` — User Login screen (GitHub Pages entry point)
+- `register.html` — User Registration screen with referral code support (`?invite=CODE`)
+- `home.html` — Welcome dashboard with 10+ swipeable banner photos, dynamic non-repeating Honor Roll, quick actions, and live announcement ticker
+- `recharge.html` — User Recharge screen (submits top-up requests to Admin approval queue)
+- `grab.html` — Order Grabbing screen with dynamic commission rate & non-repeating live commission ticker
+- `order.html` — User Order Records (`Pending`, `Completed`, `Settlement`)
+- `account.html` — User Account Details (`Bill` tab) with withdrawal request submission & referral link copy
+- `admin.html` — **Admin Control Panel** (`admin` / `admin123`) to approve/reject recharges & withdrawals, adjust user balances, suspend users, manage 10+ home banner photos, and configure commission rates and home announcements.
 
 ## Deploy on GitHub Pages
-1. Create a new repository on GitHub and upload all files from this folder to the root of the `main` branch (`.nojekyll` is included so GitHub Pages serves static HTML immediately).
+1. Upload all files to the root of your repository's `main` branch (`.nojekyll` is included so GitHub Pages serves static HTML immediately).
 2. Open **Settings → Pages** in your GitHub repository.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select **`main`** and **`/ (root)`**, and click **Save**.
-4. Open your published GitHub Pages URL (`https://<username>.github.io/<repo-name>/`).
+3. Under **Build and deployment**, select **Deploy from a branch** → **`main`** → **`/ (root)`**, and click **Save**.

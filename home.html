@@ -36,22 +36,63 @@
     font-size: 16px;
   }
 
-  /* Hero Banner Image Box */
+  /* Hero Banner Carousel (Supports 10+ scrollable photos) */
   .banner-wrap {
     padding: 12px 16px 10px;
   }
 
   .hero-banner {
     width: 100%;
-    height: 150px;
+    height: 155px;
     border-radius: 14px;
     overflow: hidden;
     position: relative;
-    background: linear-gradient(180deg, #60a5fa 0%, #93c5fd 55%, #64748b 100%);
+    background: #cbd5e1;
     box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  .banner-track {
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .banner-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .banner-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    position: relative;
+  }
+
+  .banner-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .banner-counter {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: rgba(15, 23, 42, 0.45);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 3;
   }
 
   .banner-dots {
@@ -60,16 +101,30 @@
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 6px;
+    gap: 5px;
+    max-width: 85%;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.25);
+    z-index: 3;
   }
 
   .dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.6);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: width 0.2s, background 0.2s;
   }
   .dot.active {
+    width: 14px;
+    border-radius: 999px;
     background: #2563eb;
   }
 
@@ -327,54 +382,12 @@
       <span>Welcome</span>
     </header>
 
-    <!-- Banner Image Card -->
+    <!-- Banner Image Carousel -->
     <section class="banner-wrap">
-      <div class="hero-banner">
-        <!-- Modern Office Building Illustration -->
-        <svg width="100%" height="100%" viewBox="0 0 348 150" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#6ba8e5"/>
-              <stop offset="100%" stop-color="#cfe4f9"/>
-            </linearGradient>
-          </defs>
-          <rect width="348" height="150" fill="url(#skyGrad)"/>
-          <!-- Clouds -->
-          <ellipse cx="75" cy="24" rx="34" ry="9" fill="#ffffff" opacity="0.7"/>
-          <ellipse cx="275" cy="20" rx="42" ry="10" fill="#ffffff" opacity="0.75"/>
-          <!-- Pavement -->
-          <rect x="0" y="122" width="348" height="28" fill="#a8a29e"/>
-          <!-- Main Glass Building -->
-          <rect x="24" y="34" width="300" height="88" rx="3" fill="#e2e8f0"/>
-          <rect x="24" y="34" width="300" height="8" fill="#475569"/>
-          <!-- Windows Grid -->
-          <g fill="#475569" opacity="0.8">
-            <rect x="34" y="48" width="28" height="14"/><rect x="68" y="48" width="28" height="14"/>
-            <rect x="102" y="48" width="28" height="14"/><rect x="136" y="48" width="28" height="14"/>
-            <rect x="170" y="48" width="28" height="14"/><rect x="204" y="48" width="28" height="14"/>
-            <rect x="238" y="48" width="28" height="14"/><rect x="272" y="48" width="42" height="14"/>
-
-            <rect x="34" y="68" width="28" height="14"/><rect x="68" y="68" width="28" height="14"/>
-            <rect x="102" y="68" width="28" height="14"/><rect x="136" y="68" width="28" height="14"/>
-            <rect x="170" y="68" width="28" height="14"/><rect x="204" y="68" width="28" height="14"/>
-            <rect x="238" y="68" width="28" height="14"/><rect x="272" y="68" width="42" height="14"/>
-
-            <rect x="34" y="88" width="28" height="14"/><rect x="68" y="88" width="28" height="14"/>
-            <rect x="102" y="88" width="28" height="14"/><rect x="136" y="88" width="28" height="14"/>
-            <rect x="170" y="88" width="28" height="14"/><rect x="204" y="88" width="28" height="14"/>
-            <rect x="238" y="88" width="28" height="14"/><rect x="272" y="88" width="42" height="14"/>
-          </g>
-          <!-- Greenery / Trees -->
-          <circle cx="24" cy="106" r="22" fill="#4d7c0f"/>
-          <circle cx="48" cy="112" r="16" fill="#65a30d"/>
-          <circle cx="318" cy="108" r="20" fill="#4d7c0f"/>
-          <circle cx="294" cy="114" r="14" fill="#65a30d"/>
-        </svg>
-        <div class="banner-dots">
-          <span class="dot"></span>
-          <span class="dot active"></span>
-          <span class="dot"></span>
-        </div>
+      <div class="hero-banner" id="heroBanner">
+        <span class="banner-counter" id="bannerCounter">1 / 3</span>
+        <div class="banner-track" id="bannerTrack"></div>
+        <div class="banner-dots" id="bannerDots"></div>
       </div>
     </section>
 
@@ -423,7 +436,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="#3d85d6" style="flex-shrink:0;">
         <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
       </svg>
-      <span class="notice-text">Welcome! Complete daily tasks to earn instant 20% commission rewards.</span>
+      <span class="notice-text" id="homeNoticeText">Welcome! Complete daily tasks to earn instant 20% commission rewards.</span>
     </div>
 
     <!-- Balance Summary Card -->
@@ -514,6 +527,12 @@
       setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
+    
+    const appCfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+    if (appCfg.noticeText) {
+      document.getElementById('homeNoticeText').textContent = appCfg.noticeText;
+    }
+
     const balance = parseFloat(localStorage.getItem('userBalance') || '0');
     const earnings = parseFloat(localStorage.getItem('personalEarnings') || '0');
     const frozen = parseFloat(localStorage.getItem('frozenAmount') || '0');
@@ -585,6 +604,123 @@
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
+    })();
+
+  
+    // Interactive 10+ Image Banner Carousel (Synced with Admin Panel)
+    (function () {
+      const defaultSlides = [
+        "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ba8e5"/><stop offset="100%" stop-color="#cfe4f9"/></linearGradient></defs><rect width="348" height="155" fill="url(#s1)"/><ellipse cx="75" cy="24" rx="34" ry="9" fill="#fff" opacity="0.75"/><ellipse cx="275" cy="20" rx="42" ry="10" fill="#fff" opacity="0.75"/><rect x="0" y="125" width="348" height="30" fill="#a8a29e"/><rect x="24" y="34" width="300" height="91" rx="3" fill="#e2e8f0"/><rect x="24" y="34" width="300" height="8" fill="#475569"/><g fill="#475569" opacity="0.8"><rect x="34" y="48" width="28" height="14"/><rect x="68" y="48" width="28" height="14"/><rect x="102" y="48" width="28" height="14"/><rect x="136" y="48" width="28" height="14"/><rect x="170" y="48" width="28" height="14"/><rect x="204" y="48" width="28" height="14"/><rect x="238" y="48" width="28" height="14"/><rect x="272" y="48" width="42" height="14"/><rect x="34" y="68" width="28" height="14"/><rect x="68" y="68" width="28" height="14"/><rect x="102" y="68" width="28" height="14"/><rect x="136" y="68" width="28" height="14"/><rect x="170" y="68" width="28" height="14"/><rect x="204" y="68" width="28" height="14"/><rect x="238" y="68" width="28" height="14"/><rect x="272" y="68" width="42" height="14"/><rect x="34" y="88" width="28" height="14"/><rect x="68" y="88" width="28" height="14"/><rect x="102" y="88" width="28" height="14"/><rect x="136" y="88" width="28" height="14"/><rect x="170" y="88" width="28" height="14"/><rect x="204" y="88" width="28" height="14"/><rect x="238" y="88" width="28" height="14"/><rect x="272" y="88" width="42" height="14"/></g><circle cx="24" cy="109" r="22" fill="#4d7c0f"/><circle cx="48" cy="115" r="16" fill="#65a30d"/><circle cx="318" cy="111" r="20" fill="#4d7c0f"/><circle cx="294" cy="117" r="14" fill="#65a30d"/></svg>`),
+        "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="348" height="155" fill="url(#s2)"/><circle cx="290" cy="35" r="55" fill="#fff" opacity="0.1"/><circle cx="50" cy="130" r="45" fill="#fff" opacity="0.08"/><text x="24" y="64" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Daily Commission Rewards</text><text x="24" y="92" fill="#e0f2fe" font-family="Times New Roman, serif" font-size="14">Complete tasks anytime &amp; earn instant payouts</text><rect x="24" y="108" width="112" height="26" rx="13" fill="#fff"/><text x="80" y="125" text-anchor="middle" fill="#2563eb" font-family="Times New Roman, serif" font-size="12" font-weight="bold">Start Grabbing</text></svg>`),
+        "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 155"><defs><linearGradient id="s3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="348" height="155" fill="url(#s3)"/><circle cx="305" cy="115" r="60" fill="#fff" opacity="0.1"/><text x="24" y="64" fill="#fff" font-family="Times New Roman, serif" font-size="22" font-weight="bold">Invite Friends &amp; Earn</text><text x="24" y="92" fill="#ccfbf1" font-family="Times New Roman, serif" font-size="14">Share your invitation code for team bonuses</text><rect x="24" y="108" width="112" height="26" rx="13" fill="#f97316"/><text x="80" y="125" text-anchor="middle" fill="#fff" font-family="Times New Roman, serif" font-size="12" font-weight="bold">Share Link</text></svg>`)
+      ];
+
+      const track = document.getElementById('bannerTrack');
+      const dotsWrap = document.getElementById('bannerDots');
+      const counter = document.getElementById('bannerCounter');
+      const bannerBox = document.getElementById('heroBanner');
+
+      let slides = [];
+      let currentIdx = 0;
+      let autoTimer = null;
+
+      function getConfiguredSlides() {
+        const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+        if (Array.isArray(cfg.bannerImages) && cfg.bannerImages.length > 0) {
+          return cfg.bannerImages;
+        }
+        return defaultSlides;
+      }
+
+      function updateIndicators(idx) {
+        currentIdx = idx;
+        counter.textContent = `${idx + 1} / ${slides.length}`;
+        dotsWrap.querySelectorAll('.dot').forEach((d, i) => {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+
+      function goToSlide(idx) {
+        if (slides.length === 0) return;
+        const target = ((idx % slides.length) + slides.length) % slides.length;
+        track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+        updateIndicators(target);
+      }
+
+      function renderCarousel() {
+        slides = getConfiguredSlides();
+        track.innerHTML = slides.map((src, i) => `
+          <div class="banner-slide">
+            <img src="${src}" alt="Banner ${i + 1}" loading="lazy">
+          </div>
+        `).join('');
+
+        dotsWrap.innerHTML = slides.map((_, i) => `
+          <button type="button" class="dot ${i === 0 ? 'active' : ''}" aria-label="Slide ${i + 1}" data-idx="${i}"></button>
+        `).join('');
+
+        dotsWrap.querySelectorAll('.dot').forEach(dot => {
+          dot.addEventListener('click', () => {
+            goToSlide(Number(dot.dataset.idx));
+            restartAuto();
+          });
+        });
+
+        updateIndicators(0);
+      }
+
+      // Sync dot indicator when user manually scrolls/swipes horizontally
+      let scrollDebounce;
+      track.addEventListener('scroll', () => {
+        clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(() => {
+          if (track.clientWidth > 0) {
+            const idx = Math.round(track.scrollLeft / track.clientWidth);
+            if (idx >= 0 && idx < slides.length) {
+              updateIndicators(idx);
+            }
+          }
+        }, 60);
+      }, { passive: true });
+
+      // Enable desktop mouse drag scrolling as well as touch swipe
+      let isDown = false, startX = 0, startScroll = 0;
+      track.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX;
+        startScroll = track.scrollLeft;
+        clearInterval(autoTimer);
+      });
+      window.addEventListener('mouseup', () => {
+        if (isDown) {
+          isDown = false;
+          restartAuto();
+        }
+      });
+      track.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        track.scrollLeft = startScroll - (e.pageX - startX);
+      });
+
+      function restartAuto() {
+        clearInterval(autoTimer);
+        if (slides.length > 1) {
+          autoTimer = setInterval(() => goToSlide(currentIdx + 1), 3500);
+        }
+      }
+
+      bannerBox.addEventListener('touchstart', () => clearInterval(autoTimer), { passive: true });
+      bannerBox.addEventListener('touchend', restartAuto, { passive: true });
+
+      renderCarousel();
+      restartAuto();
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'appConfig') {
+          renderCarousel();
+          restartAuto();
+        }
+      });
     })();
 
   </script>

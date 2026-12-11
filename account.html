@@ -572,10 +572,19 @@
       bal = +(bal - amt).toFixed(2);
       localStorage.setItem('userBalance', bal.toFixed(2));
       document.getElementById('balanceDisplay').textContent = bal.toFixed(2);
+      const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      wdReqs.unshift({
+        id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
+        phone: localStorage.getItem('userPhone') || '09453459459',
+        amount: amt,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('withdrawalRequests', JSON.stringify(wdReqs));
       wdModal.style.display = 'none';
       document.getElementById('wdAmount').value = '';
       document.getElementById('wdPin').value = '';
-      showToast('Withdrawal submitted successfully');
+      showToast('Withdrawal submitted for admin approval');
     });
 
   </script>

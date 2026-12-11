@@ -453,10 +453,18 @@
       const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
       if (!(val > 0) || !selectedMethod) return;
 
-      currentBalance += val;
-      localStorage.setItem('userBalance', currentBalance.toFixed(2));
-      bannerBalance.textContent = currentBalance.toFixed(2);
-      showToast(`Recharged ${val.toFixed(2)} via ${selectedMethod.value}`);
+      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      const phone = localStorage.getItem('userPhone') || '09453459459';
+      reqs.unshift({
+        id: 'RCG-' + Math.floor(10000 + Math.random() * 90000),
+        phone: phone,
+        amount: val,
+        method: selectedMethod.value,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('rechargeRequests', JSON.stringify(reqs));
+      showToast(`Recharge request (${val.toFixed(2)}) submitted for approval`);
     });
   </script>
 </body>

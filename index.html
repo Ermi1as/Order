@@ -111,6 +111,7 @@
       }
 
       const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (users[tel] && users[tel].blocked) { message.textContent = 'Account suspended by administrator.'; return; }
       if (users[tel] && users[tel].password !== password) {
         message.textContent = 'Incorrect phone number or password.';
         return;
