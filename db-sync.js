@@ -182,7 +182,7 @@
       const res = await fetch(`${BRIDGE_URL}/rest/v1/app_kv_store`, {
         method: 'POST',
         headers: writeHeaders(),
-        keepalive: true,
+        keepalive: rawValue.length < 30000,
         body: JSON.stringify({
           store_key: key,
           store_value: rawValue,
@@ -205,7 +205,7 @@
           await fetch(`${BRIDGE_URL}/rest/v1/platform_users`, {
             method: 'POST',
             headers: writeHeaders(),
-            keepalive: true,
+            keepalive: rawValue.length < 30000,
             body: JSON.stringify(rows)
           });
         }
@@ -225,7 +225,7 @@
           await fetch(`${BRIDGE_URL}/rest/v1/recharge_requests`, {
             method: 'POST',
             headers: writeHeaders(),
-            keepalive: true,
+            keepalive: rawValue.length < 30000,
             body: JSON.stringify(rows)
           });
         }
@@ -244,7 +244,7 @@
           await fetch(`${BRIDGE_URL}/rest/v1/withdrawal_requests`, {
             method: 'POST',
             headers: writeHeaders(),
-            keepalive: true,
+            keepalive: rawValue.length < 30000,
             body: JSON.stringify(rows)
           });
         }

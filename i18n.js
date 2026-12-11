@@ -651,7 +651,7 @@
         right: calc(50% - 455px) !important;
       }
       html.device-pc .hero-banner {
-        height: 240px !important;
+        height: 320px !important;
       }
       html.device-pc .kpi-grid {
         grid-template-columns: repeat(4, 1fr) !important;
@@ -664,15 +664,15 @@
       }
 
       /* Increased base font sizes for clear readability across phone and PC */
-      body { font-size: 17px !important; }
-      .topbar { font-size: 19px !important; height: 50px !important; }
-      .nav-item { font-size: 13px !important; }
-      .quick-item { font-size: 15px !important; }
-      .balance-title, .balance-label, .amount-title, .bank-label, .section-heading, .service-item, .field-label { font-size: 16px !important; }
-      .bank-input, .bank-select, .field-input, .chat-input { font-size: 16px !important; }
-      .balance-main, .balance-amount, .balance-hero-val { font-size: 27px !important; }
-      .confirm-btn, .btn-auto-grab, .btn-stop-grab, .save-btn { font-size: 17px !important; height: 48px !important; }
-      .sub-stat, .sub-val, .honor-row, .tip-box, .tips-box, .wd-rec-row, .record-row, .item-meta { font-size: 14px !important; }
+      body { font-size: 18px !important; }
+      .topbar { font-size: 20px !important; height: 52px !important; }
+      .nav-item, .nav-btn { font-size: 14px !important; }
+      .quick-item { font-size: 16px !important; }
+      .balance-title, .balance-label, .amount-title, .bank-label, .section-heading, .service-item, .field-label, .honor-title, .card-title { font-size: 17px !important; }
+      .bank-input, .bank-select, .field-input, .field-textarea, .chat-input { font-size: 17px !important; }
+      .balance-main, .balance-amount, .balance-hero-val, .kpi-val { font-size: 30px !important; }
+      .confirm-btn, .btn-auto-grab, .btn-stop-grab, .save-btn, .btn-primary { font-size: 18px !important; height: 50px !important; }
+      .sub-stat, .sub-val, .honor-row, .tip-box, .tips-box, .wd-rec-row, .record-row, .item-meta, .notice-text { font-size: 15px !important; }
 
       .lang-pill-btn {
         position: absolute;

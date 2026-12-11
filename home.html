@@ -43,7 +43,7 @@
 
   .hero-banner {
     width: 100%;
-    height: 155px;
+    height: 220px;
     border-radius: 14px;
     overflow: hidden;
     position: relative;
@@ -763,8 +763,11 @@
 
       renderCarousel();
       restartAuto();
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'appConfig') {
+      let lastSlidesSig = JSON.stringify(getConfiguredSlides());
+      window.addEventListener('storage', () => {
+        const nextSig = JSON.stringify(getConfiguredSlides());
+        if (nextSig !== lastSlidesSig) {
+          lastSlidesSig = nextSig;
           renderCarousel();
           restartAuto();
         }
