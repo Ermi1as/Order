@@ -340,14 +340,25 @@
       </div>
     </section>
 
-    <!-- Only Payment Method and Account Number -->
+    <!-- Dynamic Payment Method, Sub-Option / Agent Name, and Account Number -->
     <section class="bank-card">
       <div class="bank-row">
         <label class="bank-label" for="wdPaymentMethod">Payment method</label>
         <select id="wdPaymentMethod" class="bank-select"></select>
       </div>
+
+      <div class="bank-row" id="subSelectRow">
+        <label class="bank-label" id="subSelectLabel" for="wdSubSelect">Select bank</label>
+        <select id="wdSubSelect" class="bank-select"></select>
+      </div>
+
+      <div class="bank-row" id="agentNameRow" style="display:none;">
+        <label class="bank-label" for="wdAgentNameInput">Agent name</label>
+        <input type="text" id="wdAgentNameInput" class="bank-input" placeholder="Enter agent name">
+      </div>
+
       <div class="bank-row">
-        <label class="bank-label" for="accountNum">Account number</label>
+        <label class="bank-label" id="accountNumLabel" for="accountNum">Account number</label>
         <input type="text" id="accountNum" class="bank-input" placeholder="Enter account number">
       </div>
     </section>
@@ -428,6 +439,48 @@
     const amountInput = document.getElementById('wdAmountInput');
     const actualEl = document.getElementById('actualAmountVal');
     const methodSelect = document.getElementById('wdPaymentMethod');
+    const subSelectRow = document.getElementById('subSelectRow');
+    const subSelectLabel = document.getElementById('subSelectLabel');
+    const subSelect = document.getElementById('wdSubSelect');
+    const agentNameRow = document.getElementById('agentNameRow');
+    const agentNameInput = document.getElementById('wdAgentNameInput');
+    const accountNumLabel = document.getElementById('accountNumLabel');
+    const accountNumInput = document.getElementById('accountNum');
+
+    function updateSubOptionUI() {
+      const method = methodSelect.value;
+      const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+
+      if (method === 'Bank Deposit') {
+        subSelectRow.style.display = 'flex';
+        agentNameRow.style.display = 'none';
+        subSelectLabel.textContent = 'Select bank';
+        accountNumLabel.textContent = 'Account number';
+        accountNumInput.placeholder = 'Enter account number';
+
+        const banks = ['CBE', 'Telebirr', 'Awash'];
+        subSelect.innerHTML = banks.map(b =>
+          `<option value="${b}" ${savedBank.subOption === b ? 'selected' : ''}>${b}</option>`
+        ).join('');
+      } else if (method === 'USDT Deposit') {
+        subSelectRow.style.display = 'flex';
+        agentNameRow.style.display = 'none';
+        subSelectLabel.textContent = 'Select network';
+        accountNumLabel.textContent = 'Wallet address';
+        accountNumInput.placeholder = 'Enter wallet address / account';
+
+        const networks = ['BNB', 'Polygon'];
+        subSelect.innerHTML = networks.map(n =>
+          `<option value="${n}" ${savedBank.subOption === n ? 'selected' : ''}>${n}</option>`
+        ).join('');
+      } else {
+        // Agent Deposit
+        subSelectRow.style.display = 'none';
+        agentNameRow.style.display = 'flex';
+        accountNumLabel.textContent = 'Account number';
+        accountNumInput.placeholder = 'Enter account / phone number';
+      }
+    }
 
     function populatePaymentMethods() {
       const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
@@ -440,11 +493,17 @@
       const activeMethods = allDepositMethods.filter(m => enabledCats[m] !== false);
       const finalMethods = activeMethods.length > 0 ? activeMethods : allDepositMethods;
 
+      const prevSelected = methodSelect.value;
       const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+      const chosen = prevSelected || savedBank.paymentMethod || finalMethods[0];
+
       methodSelect.innerHTML = finalMethods.map(m =>
-        `<option value="${m}" ${savedBank.paymentMethod === m ? 'selected' : ''}>${m}</option>`
+        `<option value="${m}" ${chosen === m ? 'selected' : ''}>${m}</option>`
       ).join('');
+      updateSubOptionUI();
     }
+
+    methodSelect.addEventListener('change', updateSubOptionUI);
 
     function getBalance() {
       return parseFloat(localStorage.getItem('userBalance') || '0');
@@ -458,7 +517,8 @@
     refreshBalance();
 
     const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
-    if (savedBank.accountNum) document.getElementById('accountNum').value = savedBank.accountNum;
+    if (savedBank.accountNum) accountNumInput.value = savedBank.accountNum;
+    if (savedBank.agentName) agentNameInput.value = savedBank.agentName;
 
     amountInput.addEventListener('input', () => {
       const val = parseFloat(amountInput.value) || 0;
@@ -530,20 +590,35 @@
       let balance = getBalance();
       const amt = parseFloat(amountInput.value);
       const paymentMethod = methodSelect.value;
-      const accountNum = document.getElementById('accountNum').value.trim();
+      const subOption = paymentMethod === 'Agent Deposit' ? '' : subSelect.value;
+      const agentName = paymentMethod === 'Agent Deposit' ? agentNameInput.value.trim() : '';
+      const accountNum = accountNumInput.value.trim();
 
       if (!(amt > 0) || amt > balance) {
         showToast('Please enter a valid withdrawal amount');
         return;
       }
+      if (paymentMethod === 'Agent Deposit' && !agentName) {
+        showToast('Please enter the agent name');
+        return;
+      }
       if (!paymentMethod || !accountNum) {
-        showToast('Please select payment method and enter account number');
+        showToast('Please fill in all required withdrawal fields');
         return;
       }
 
+      const fullMethodLabel = paymentMethod === 'Agent Deposit'
+        ? `${paymentMethod} (${agentName})`
+        : `${paymentMethod} (${subOption})`;
+
       balance = +(balance - amt).toFixed(2);
       localStorage.setItem('userBalance', balance.toFixed(2));
-      localStorage.setItem('userBankInfo', JSON.stringify({ paymentMethod, accountNum }));
+      localStorage.setItem('userBankInfo', JSON.stringify({
+        paymentMethod,
+        subOption,
+        agentName,
+        accountNum
+      }));
 
       const currentPhone = localStorage.getItem('userPhone') || '63636536363';
       const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
@@ -551,7 +626,9 @@
         id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
         phone: currentPhone,
         amount: amt,
-        paymentMethod,
+        paymentMethod: fullMethodLabel,
+        subOption,
+        agentName,
         accountNum,
         status: 'pending',
         time: new Date().toLocaleString()
