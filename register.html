@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #fff;
+  }
+
+  .panel {
+    background: #0e73ff;
+    color: #fff;
+    padding: 50px 20px 20px 21px;
+  }
+
+  h1 {
+    font: italic 900 31px/40px Rubik, Arial, sans-serif;
+    margin-bottom: 15px;
+  }
+
+  label { display: block; font-size: 14px; line-height: 20px; }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 38px;
+    margin-bottom: 16px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,.3);
+    outline: 0;
+    color: #fff;
+    font: 14px "Times New Roman", Times, serif;
+  }
+  input::placeholder { color: rgba(255,255,255,.55); }
+  input:focus { border-bottom-color: #fff; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    height: 41px;
+    border: 0;
+    border-radius: 6px;
+    font: 14px/41px "Times New Roman", Times, serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .primary { margin-top: 18px; background: #fff; color: #0e73ff; font-weight: bold; }
+  .secondary { margin-top: 10px; background: rgba(255,255,255,.2); color: #fff; }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  #message { padding: 16px 21px; text-align: center; font-size: 14px; color: #dc2626; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <section class="panel">
+      <h1>Register</h1>
+
+      <form id="registerForm" novalidate>
+        <label for="tel">Tel</label>
+        <input id="tel" type="tel" placeholder="Enter phone number" autocomplete="tel">
+
+        <label for="password">password</label>
+        <input id="password" type="password" placeholder="Enter the password" autocomplete="new-password">
+
+        <label for="pin">Set payment password</label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter 6 Arabic numerals">
+
+        <label for="invite">Invitation</label>
+        <input id="invite" type="text" placeholder="Invitation code">
+
+        <button class="btn primary" type="submit">Registered</button>
+      </form>
+
+      <a class="btn secondary" href="index.html">Do you already have an account?</a>
+    </section>
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    // Pre-fill invite code from URL query param (?invite=XXXXXX) if shared on GitHub Pages
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('invite')) {
+      document.getElementById('invite').value = params.get('invite');
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const tel = document.getElementById('tel').value.trim();
+      const password = document.getElementById('password').value;
+      const pin = document.getElementById('pin').value;
+      const message = document.getElementById('message');
+
+      if (!/^\+?\d{9,13}$/.test(tel)) {
+        message.textContent = 'Enter a valid phone number.';
+      } else if (password.length < 8) {
+        message.textContent = 'Use at least 8 characters for the password.';
+      } else if (!/^\d{6}$/.test(pin)) {
+        message.textContent = 'The payment password must be 6 digits.';
+      } else {
+        const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+        const myInviteCode = String(Math.floor(100000 + Math.random() * 900000));
+        users[tel] = { password, pin, inviteCode: myInviteCode };
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+        localStorage.setItem('userPhone', tel);
+        localStorage.setItem('userInviteCode', myInviteCode);
+        window.location.href = 'home.html';
+      }
+    });
+  </script>
+</body>
+</html>

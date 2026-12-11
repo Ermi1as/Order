@@ -531,7 +531,7 @@
     document.getElementById('homeFrozen').textContent = frozen.toFixed(2);
 
     document.getElementById('inviteQuickBtn').addEventListener('click', () => {
-      const shareUrl = `${window.location.origin}/register.html?invite=849201`;
+      const shareUrl = new URL(`register.html?invite=${localStorage.getItem('userInviteCode') || '849201'}`, window.location.href).href;
       navigator.clipboard?.writeText(shareUrl);
       showToast('Invitation link copied');
     });

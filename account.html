@@ -495,6 +495,21 @@
       </a>
     </nav>
 
+    
+    <!-- Withdrawal Modal -->
+    <div id="withdrawModal" style="position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:45;">
+      <div style="background:#fff;width:100%;max-width:320px;border-radius:10px;padding:18px;box-shadow:0 10px 25px rgba(0,0,0,.15);">
+        <div style="font-size:16px;font-weight:bold;margin-bottom:12px;text-align:center;">Withdrawal</div>
+        <div style="font-size:13px;color:#475569;margin-bottom:8px;">Available Balance: <strong id="wdAvail">0.00</strong></div>
+        <input type="number" id="wdAmount" placeholder="Enter withdrawal amount" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:6px;padding:0 10px;margin-bottom:10px;font-family:inherit;">
+        <input type="password" id="wdPin" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit payment PIN" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:6px;padding:0 10px;margin-bottom:14px;font-family:inherit;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" id="wdCancel" style="height:38px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-family:inherit;cursor:pointer;">Cancel</button>
+          <button type="button" id="wdConfirm" style="height:38px;border:0;border-radius:6px;background:linear-gradient(90deg,#54b9bc,#3d85d6);color:#fff;font-family:inherit;cursor:pointer;">Confirm</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
   </main>
 
@@ -507,6 +522,8 @@
     }
 
     const savedPhone = localStorage.getItem('userPhone');
+    const savedCode = localStorage.getItem('userInviteCode');
+    if (savedCode) { document.getElementById('inviteCode').textContent = savedCode; }
     if (savedPhone) {
       document.getElementById('displayPhone').textContent = savedPhone;
     }
@@ -521,19 +538,46 @@
 
     document.getElementById('copyLinkBtn').addEventListener('click', function () {
       const code = document.getElementById('inviteCode').textContent.trim();
-      const shareUrl = `${window.location.origin}/register.html?invite=${code}`;
+      const shareUrl = new URL(`register.html?invite=${code}`, window.location.href).href;
       navigator.clipboard?.writeText(shareUrl);
       showToast('Invitation link copied');
     });
 
     document.getElementById('signOutBtn').addEventListener('click', function () {
       localStorage.removeItem('userPhone');
-      window.location.href = 'login.html';
+      window.location.href = 'index.html';
     });
 
     document.getElementById('supportBtn').addEventListener('click', function () {
       showToast('Connecting to support...');
     });
+  
+    const wdModal = document.getElementById('withdrawModal');
+    document.querySelector('a[href="#withdrawal"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('wdAvail').textContent = parseFloat(localStorage.getItem('userBalance') || '0').toFixed(2);
+      wdModal.style.display = 'flex';
+    });
+    if (window.location.hash === '#withdrawal') {
+      document.getElementById('wdAvail').textContent = parseFloat(localStorage.getItem('userBalance') || '0').toFixed(2);
+      wdModal.style.display = 'flex';
+    }
+    document.getElementById('wdCancel').addEventListener('click', () => { wdModal.style.display = 'none'; });
+    document.getElementById('wdConfirm').addEventListener('click', () => {
+      const amt = parseFloat(document.getElementById('wdAmount').value);
+      const pin = document.getElementById('wdPin').value;
+      let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      if (!(amt > 0) || amt > bal) { showToast('Invalid withdrawal amount'); return; }
+      if (!/^\d{6}$/.test(pin)) { showToast('Enter 6-digit payment password'); return; }
+      bal = +(bal - amt).toFixed(2);
+      localStorage.setItem('userBalance', bal.toFixed(2));
+      document.getElementById('balanceDisplay').textContent = bal.toFixed(2);
+      wdModal.style.display = 'none';
+      document.getElementById('wdAmount').value = '';
+      document.getElementById('wdPin').value = '';
+      showToast('Withdrawal submitted successfully');
+    });
+
   </script>
 </body>
 </html>

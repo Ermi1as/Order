@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #fff;
+  }
+
+  .panel {
+    background: #0e73ff;
+    color: #fff;
+    padding: 50px 20px 26px 21px;
+  }
+
+  h1 {
+    font: italic 900 31px/40px Rubik, Arial, sans-serif;
+    margin-bottom: 18px;
+  }
+
+  label { display: block; font-size: 14px; line-height: 20px; }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 38px;
+    margin-bottom: 18px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,.3);
+    outline: 0;
+    color: #fff;
+    font: 14px "Times New Roman", Times, serif;
+  }
+  input::placeholder { color: rgba(255,255,255,.55); }
+  input:focus { border-bottom-color: #fff; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    height: 41px;
+    border: 0;
+    border-radius: 6px;
+    font: 14px/41px "Times New Roman", Times, serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .primary { margin-top: 18px; background: #fff; color: #0e73ff; font-weight: bold; }
+  .secondary { margin-top: 10px; background: rgba(255,255,255,.2); color: #fff; }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  #message { padding: 16px 21px; text-align: center; font-size: 14px; color: #dc2626; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <section class="panel">
+      <h1>Login</h1>
+
+      <form id="loginForm" novalidate>
+        <label for="tel">Tel</label>
+        <input id="tel" type="tel" placeholder="Enter phone number" autocomplete="tel">
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter the password" autocomplete="current-password">
+
+        <button class="btn primary" type="submit">Log in</button>
+      </form>
+
+      <a class="btn secondary" href="register.html">Create a new account</a>
+    </section>
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    // Auto-redirect if already logged in
+    if (localStorage.getItem('userPhone')) {
+      window.location.href = 'home.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const tel = document.getElementById('tel').value.trim();
+      const password = document.getElementById('password').value;
+      const message = document.getElementById('message');
+
+      if (!/^\+?\d{9,13}$/.test(tel)) {
+        message.textContent = 'Enter a valid phone number.';
+        return;
+      }
+      if (password.length < 8) {
+        message.textContent = 'Enter a valid password (at least 8 characters).';
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (users[tel] && users[tel].password !== password) {
+        message.textContent = 'Incorrect phone number or password.';
+        return;
+      }
+
+      if (!users[tel]) {
+        users[tel] = {
+          password: password,
+          pin: '123456',
+          inviteCode: String(Math.floor(100000 + Math.random() * 900000))
+        };
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+      }
+
+      localStorage.setItem('userPhone', tel);
+      localStorage.setItem('userInviteCode', users[tel].inviteCode);
+      window.location.href = 'home.html';
+    });
+  </script>
+</body>
+</html>
