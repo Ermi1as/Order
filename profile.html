@@ -313,7 +313,9 @@
     }
 
     const phone = localStorage.getItem('userPhone') || '63636536363';
-    document.getElementById('profName').textContent = phone;
+    const usersMap = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+    const savedUname = localStorage.getItem('userName') || usersMap[phone]?.username || phone;
+    document.getElementById('profName').textContent = savedUname;
     if (phone.length >= 8) {
       document.getElementById('profPhone').textContent = phone.slice(0, 4) + '****' + phone.slice(-4);
     } else {

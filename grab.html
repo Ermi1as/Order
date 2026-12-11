@@ -679,8 +679,7 @@
       const rowHeight = 18;
       const speed = 0.35;
 
-      strip.addEventListener('mouseenter', () => { paused = true; });
-      strip.addEventListener('mouseleave', () => { paused = false; });
+      // Keep auto-scrolling continuously even when touched
 
       function tick() {
         if (!paused) {

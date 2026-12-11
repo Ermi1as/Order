@@ -67,6 +67,90 @@
   .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   #message { padding: 16px 21px; text-align: center; font-size: 14px; color: #dc2626; }
+  .forgot-link-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -10px;
+    margin-bottom: 12px;
+  }
+  .forgot-link-btn {
+    background: none;
+    border: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font: 13px "Times New Roman", Times, serif;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .fp-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .fp-backdrop.open { display: flex; }
+  .fp-card {
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 18px;
+    color: #0f172a;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+  }
+  .fp-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .fp-sub {
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .fp-label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .fp-input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 0 10px;
+    margin-bottom: 10px;
+    color: #0f172a;
+    background: #fff;
+    font: 14px "Times New Roman", Times, serif;
+  }
+  .fp-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .fp-btn {
+    height: 38px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font: bold 14px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .fp-btn.primary {
+    border: 0;
+    background: #0e73ff;
+    color: #fff;
+  }
 </style>
 </head>
 <body>
@@ -79,11 +163,15 @@
       </div>
 
       <form id="loginForm" novalidate>
-        <label for="tel">Tel</label>
-        <input id="tel" type="tel" placeholder="Enter phone number" autocomplete="tel">
+        <label for="tel">Tel / Username</label>
+        <input id="tel" type="text" placeholder="Enter phone number or username" autocomplete="username">
 
         <label for="password">Password</label>
         <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+
+        <div class="forgot-link-row">
+          <button type="button" class="forgot-link-btn" id="openForgotPassBtn">Forgot Password?</button>
+        </div>
 
         <button class="btn primary" type="submit">Log in</button>
       </form>
@@ -91,6 +179,37 @@
       <a class="btn secondary" href="register.html">Create a new account</a>
     </section>
     <p id="message" role="status"></p>
+
+    <!-- Forgot Password Modal -->
+    <div class="fp-backdrop" id="forgotPassModal" role="dialog" aria-modal="true">
+      <div class="fp-card">
+        <div class="fp-title">Reset Password</div>
+        <div class="fp-sub" id="fpSubText">Confirm your Username or Phone Number to reset your password.</div>
+
+        <div id="fpStep1">
+          <label class="fp-label" for="fpIdentifier">Username or Phone Number</label>
+          <input type="text" id="fpIdentifier" class="fp-input" placeholder="Enter username or phone number">
+          <div class="fp-actions">
+            <button type="button" class="fp-btn" id="fpCancelBtn1">Cancel</button>
+            <button type="button" class="fp-btn primary" id="fpVerifyAccountBtn">Confirm Account</button>
+          </div>
+        </div>
+
+        <div id="fpStep2" style="display:none;">
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:8px 10px;font-size:13px;color:#1e40af;margin-bottom:10px;" id="fpMatchedAccountLabel"></div>
+          <label class="fp-label" for="fpNewPass">New Password (min 8 chars)</label>
+          <input type="password" id="fpNewPass" class="fp-input" placeholder="Enter new password">
+          <label class="fp-label" for="fpConfirmPass">Confirm New Password</label>
+          <input type="password" id="fpConfirmPass" class="fp-input" placeholder="Re-enter new password">
+          <div class="fp-actions">
+            <button type="button" class="fp-btn" id="fpCancelBtn2">Cancel</button>
+            <button type="button" class="fp-btn primary" id="fpSaveNewPassBtn">Save Password</button>
+          </div>
+        </div>
+
+        <div id="fpStatusMsg" style="margin-top:10px;text-align:center;font-size:13px;color:#dc2626;"></div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -99,14 +218,30 @@
       window.location.href = 'home.html';
     }
 
+    function findUserByPhoneOrUsername(identifier) {
+      const clean = String(identifier || '').trim();
+      if (!clean) return null;
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (users[clean]) {
+        return { phone: clean, user: users[clean] };
+      }
+      const lower = clean.toLowerCase();
+      for (const [ph, u] of Object.entries(users)) {
+        if (u && u.username && String(u.username).trim().toLowerCase() === lower) {
+          return { phone: ph, user: u };
+        }
+      }
+      return null;
+    }
+
     document.getElementById('loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      const tel = document.getElementById('tel').value.trim();
+      const loginId = document.getElementById('tel').value.trim();
       const password = document.getElementById('password').value;
       const message = document.getElementById('message');
 
-      if (!/^\+?\d{9,13}$/.test(tel)) {
-        message.textContent = 'Enter a valid phone number.';
+      if (!loginId) {
+        message.textContent = 'Enter your phone number or username.';
         return;
       }
       if (password.length < 8) {
@@ -115,32 +250,127 @@
       }
 
       const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
-      if (users[tel] && users[tel].blocked) { message.textContent = 'Account suspended by administrator.'; return; }
-      if (users[tel] && users[tel].password !== password) {
-        message.textContent = 'Incorrect phone number or password.';
+      const matched = findUserByPhoneOrUsername(loginId);
+
+      if (matched) {
+        const { phone: tel, user } = matched;
+        if (user.blocked) {
+          message.textContent = 'Account suspended by administrator.';
+          return;
+        }
+        if (user.password && user.password !== password) {
+          message.textContent = 'Incorrect username/phone or password.';
+          return;
+        }
+        user.lastLogin = new Date().toLocaleString();
+        users[tel] = user;
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+        if (typeof user.balance === 'number') {
+          localStorage.setItem('userBalance', user.balance.toFixed(2));
+        }
+        localStorage.setItem('userPhone', tel);
+        if (user.username) localStorage.setItem('userName', user.username);
+        localStorage.setItem('userInviteCode', user.inviteCode || '849201');
+        window.location.href = 'home.html';
         return;
       }
 
-      if (!users[tel]) {
-        users[tel] = {
-          password: password,
-          pin: '123456',
-          inviteCode: String(Math.floor(100000 + Math.random() * 900000)),
-          balance: parseFloat(localStorage.getItem('userBalance') || '0'),
-          earnings: parseFloat(localStorage.getItem('personalEarnings') || '0'),
-          blocked: false,
-          createdAt: new Date().toLocaleString()
-        };
-      }
-      users[tel].lastLogin = new Date().toLocaleString();
-      localStorage.setItem('registeredUsers', JSON.stringify(users));
-      if (typeof users[tel].balance === 'number') {
-        localStorage.setItem('userBalance', users[tel].balance.toFixed(2));
+      if (!/^\+?\d{9,13}$/.test(loginId)) {
+        message.textContent = 'Account not found. Check your username/phone or register.';
+        return;
       }
 
-      localStorage.setItem('userPhone', tel);
-      localStorage.setItem('userInviteCode', users[tel].inviteCode);
+      users[loginId] = {
+        username: loginId,
+        password: password,
+        pin: '123456',
+        inviteCode: String(Math.floor(100000 + Math.random() * 900000)),
+        balance: parseFloat(localStorage.getItem('userBalance') || '0'),
+        earnings: parseFloat(localStorage.getItem('personalEarnings') || '0'),
+        blocked: false,
+        createdAt: new Date().toLocaleString()
+      };
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      localStorage.setItem('userPhone', loginId);
+      localStorage.setItem('userName', loginId);
+      localStorage.setItem('userInviteCode', users[loginId].inviteCode);
       window.location.href = 'home.html';
+    });
+
+    // --- Forgot Password Flow (Confirm Username or Phone Number -> Reset Password) ---
+    const fpModal = document.getElementById('forgotPassModal');
+    let verifiedResetPhone = '';
+
+    function closeForgotModal() {
+      fpModal.classList.remove('open');
+      document.getElementById('fpStep1').style.display = 'block';
+      document.getElementById('fpStep2').style.display = 'none';
+      document.getElementById('fpIdentifier').value = '';
+      document.getElementById('fpNewPass').value = '';
+      document.getElementById('fpConfirmPass').value = '';
+      document.getElementById('fpStatusMsg').textContent = '';
+      verifiedResetPhone = '';
+    }
+
+    document.getElementById('openForgotPassBtn').addEventListener('click', () => {
+      if (window.AppBridge && typeof window.AppBridge.pullNow === 'function') {
+        window.AppBridge.pullNow();
+      }
+      fpModal.classList.add('open');
+    });
+    document.getElementById('fpCancelBtn1').addEventListener('click', closeForgotModal);
+    document.getElementById('fpCancelBtn2').addEventListener('click', closeForgotModal);
+
+    document.getElementById('fpVerifyAccountBtn').addEventListener('click', () => {
+      const idVal = document.getElementById('fpIdentifier').value.trim();
+      const statusEl = document.getElementById('fpStatusMsg');
+      if (!idVal) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Please enter your username or phone number.';
+        return;
+      }
+      const found = findUserByPhoneOrUsername(idVal);
+      if (!found) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'No account found with that username or phone number.';
+        return;
+      }
+      verifiedResetPhone = found.phone;
+      statusEl.textContent = '';
+      document.getElementById('fpMatchedAccountLabel').innerHTML =
+        `Account Verified: <strong>${found.user.username || found.phone}</strong> (${found.phone})`;
+      document.getElementById('fpStep1').style.display = 'none';
+      document.getElementById('fpStep2').style.display = 'block';
+    });
+
+    document.getElementById('fpSaveNewPassBtn').addEventListener('click', () => {
+      const p1 = document.getElementById('fpNewPass').value;
+      const p2 = document.getElementById('fpConfirmPass').value;
+      const statusEl = document.getElementById('fpStatusMsg');
+
+      if (!verifiedResetPhone) return;
+      if (p1.length < 8) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'New password must be at least 8 characters.';
+        return;
+      }
+      if (p1 !== p2) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      if (users[verifiedResetPhone]) {
+        users[verifiedResetPhone].password = p1;
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+      }
+
+      document.getElementById('tel').value = users[verifiedResetPhone]?.username || verifiedResetPhone;
+      closeForgotModal();
+      const msgEl = document.getElementById('message');
+      msgEl.style.color = '#16a34a';
+      msgEl.textContent = 'Password reset successfully. Please log in with your new password.';
     });
   </script>
   <script src="i18n.js"></script>

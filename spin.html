@@ -451,8 +451,8 @@
   <script>
     const defaultSpinConfig = {
       enabled: true,
-      defaultSpins: 3,
-      maxHundredWins: 1,
+      defaultSpins: 2,
+      maxHundredWins: 2,
       prizes: [
         { id: 'sp1', label: '+5.00 Birr', type: 'Cash Bonus', value: 5, weight: 14, color: '#3b82f6' },
         { id: 'sp2', label: '+10.00 Birr', type: 'Cash Bonus', value: 10, weight: 12, color: '#10b981' },
@@ -494,7 +494,7 @@
       const uCtrl = getUserSpinControl();
       return {
         ...base,
-        maxHundredWins: Number(base.maxHundredWins || 1),
+        maxHundredWins: Number(base.maxHundredWins || 2),
         // Per-user enabled flag overrides general setting if set
         enabled: typeof uCtrl.enabled === 'boolean' ? uCtrl.enabled : (base.enabled !== false),
         nextPrizeId: uCtrl.nextPrizeId || ''
@@ -686,9 +686,22 @@
         }
       }
 
+      const totalUserSpinsDone = parseInt(localStorage.getItem(`totalUserSpinsDone_${currentPhone}`) || '0', 10);
+      localStorage.setItem(`totalUserSpinsDone_${currentPhone}`, String(totalUserSpinsDone + 1));
+
       if (winIdx < 0) {
-        // Rule: After winning 100 Birr once (hundredUsed >= 1), all subsequent spins land on "Try Again"
-        if (hundredUsed >= 1) {
+        // Rule: Under 2-spin limit — 1st spin gives "Try Again" (one Try Again), and up to two 100 Birr wins allowed
+        if (totalUserSpinsDone === 0 && hundredUsed === 0) {
+          const tryAgainIdx = prizes.findIndex(p => p.type === 'No Prize' || /try again/i.test(p.label || ''));
+          if (tryAgainIdx >= 0) {
+            winIdx = tryAgainIdx;
+          }
+        } else if (hundredUsed < 2) {
+          const hundredIdx = prizes.findIndex(p => Number(p.value) === 100);
+          if (hundredIdx >= 0) {
+            winIdx = hundredIdx;
+          }
+        } else {
           const tryAgainIdx = prizes.findIndex(p => p.type === 'No Prize' || /try again/i.test(p.label || ''));
           if (tryAgainIdx >= 0) {
             winIdx = tryAgainIdx;
@@ -697,11 +710,11 @@
       }
 
       if (winIdx < 0) {
-        // Rule: Never allow spinning to give more than 100 Birr (`Number(p.value) > 100` excluded)
+        // Rule: Never allow spinning to give more than 100 Birr (`Number(p.value) > 100` excluded) & max two 100s
         const eligiblePrizes = prizes.map(p => {
           const v = Number(p.value || 0);
           if (v > 100) return { ...p, weight: 0 };
-          if (v === 100 && hundredUsed >= 1) return { ...p, weight: 0 };
+          if (v === 100 && hundredUsed >= 2) return { ...p, weight: 0 };
           return p;
         });
         const anyWeight = eligiblePrizes.some(p => Number(p.weight || 0) > 0);

@@ -458,7 +458,13 @@
         <div class="balance-title" style="margin-bottom:0;">Balance</div>
         <span data-sync-badge style="font-size:11px;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px;font-weight:bold;">Synced</span>
       </div>
-      <div class="balance-main" id="homeBalance">0.00</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;position:relative;z-index:2;">
+        <div class="balance-main" id="homeBalance" style="margin-bottom:0;">0.00</div>
+        <a href="invite-task.html" id="balanceSideTaskBtn" style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 11px;text-decoration:none;color:#0f172a;font-family:'Times New Roman',Times,serif;font-weight:normal;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,0.06);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;flex-shrink:0;"></span>
+          <span id="balanceSideTaskText">Tasks &bull; 200/day &rsaquo;</span>
+        </a>
+      </div>
 
       <div class="balance-subgrid">
         <div class="sub-stat">
@@ -658,8 +664,7 @@
       const rowHeight = 44;
       const speed = 0.55; // px per frame
 
-      card.addEventListener('mouseenter', () => { paused = true; });
-      card.addEventListener('mouseleave', () => { paused = false; });
+      // Keep Honor Roll auto-scrolling continuously even when touched
 
       function tick() {
         if (!paused) {
@@ -778,8 +783,8 @@
         }
       }
 
-      bannerBox.addEventListener('touchstart', () => clearInterval(autoTimer), { passive: true });
       bannerBox.addEventListener('touchend', restartAuto, { passive: true });
+      bannerBox.addEventListener('touchcancel', restartAuto, { passive: true });
 
       renderCarousel();
       restartAuto();
