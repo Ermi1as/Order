@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recharge</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #ffffff;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .topbar {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .balance-banner {
+    background: #236e8c;
+    color: #fff;
+    padding: 24px 18px 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .balance-banner-title {
+    font-size: 22px;
+    font-weight: normal;
+  }
+
+  .balance-banner-val {
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .sheet {
+    background: #fff;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    margin-top: -16px;
+    padding: 22px 18px 16px;
+  }
+
+  .amount-input-wrap {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  .amount-input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    font: 16px "Times New Roman", Times, serif;
+    color: #0f172a;
+    background: transparent;
+  }
+  .amount-input::placeholder {
+    color: #94a3b8;
+  }
+
+  .section-heading {
+    font-size: 14px;
+    font-weight: bold;
+    color: #1e293b;
+    margin-bottom: 14px;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .preset-btn {
+    height: 42px;
+    background: #f2f2f2;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: 15px "Times New Roman", Times, serif;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-btn.selected {
+    background: #eef4ff;
+    border-color: #3d85d6;
+    color: #1d4ed8;
+    font-weight: bold;
+  }
+
+  .method-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .method-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .method-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #1e293b;
+  }
+
+  .method-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3b82f6;
+  }
+
+  .method-radio {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 50%;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .method-radio:checked {
+    border-color: #3d85d6;
+  }
+
+  .method-radio:checked::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3d85d6;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: #d9d9d9;
+    color: #fff;
+    font: bold 15px "Times New Roman", Times, serif;
+    cursor: not-allowed;
+    transition: background 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .confirm-btn.ready {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    cursor: pointer;
+  }
+
+  .tip-box {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #475569;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .nav-item.active {
+    color: #3b82f6;
+  }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <header class="topbar">
+      <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
+      <span>Recharge</span>
+    </header>
+
+    <section class="balance-banner">
+      <div class="balance-banner-title">Balance</div>
+      <div class="balance-banner-val" id="bannerBalance">0.00</div>
+    </section>
+
+    <section class="sheet">
+      <div class="amount-input-wrap">
+        <input
+          type="number"
+          id="rechargeAmount"
+          class="amount-input"
+          placeholder="Please enter amount"
+          min="1"
+          step="any"
+        >
+      </div>
+
+      <div class="section-heading">Enter the recharge amount</div>
+
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" data-amount="100">100</button>
+        <button type="button" class="preset-btn" data-amount="300">300</button>
+        <button type="button" class="preset-btn" data-amount="800">800</button>
+      </div>
+
+      <div class="method-list">
+        <label class="method-row">
+          <div class="method-left">
+            <span class="method-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+              </svg>
+            </span>
+            <span>Channel 1</span>
+          </div>
+          <input type="radio" name="payMethod" value="Channel 1" class="method-radio">
+        </label>
+
+        <label class="method-row">
+          <div class="method-left">
+            <span class="method-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </span>
+            <span>Online Top-up</span>
+          </div>
+          <input type="radio" name="payMethod" value="Online Top-up" class="method-radio">
+        </label>
+
+        <label class="method-row">
+          <div class="method-left">
+            <span class="method-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 10h18M5 6h14l2 4H3l2-4zM6 10v8M10 10v8M14 10v8M18 10v8M3 18h18"/>
+              </svg>
+            </span>
+            <span>Bank Transfer</span>
+          </div>
+          <input type="radio" name="payMethod" value="Bank Transfer" class="method-radio">
+        </label>
+      </div>
+
+      <button type="button" id="confirmBtn" class="confirm-btn" disabled>Confirm</button>
+
+      <p class="tip-box">
+        Tip: Please verify the payment channel and transfer exact amount before confirming. Funds will be credited to your account balance automatically after verification.
+      </p>
+    </section>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="recharge.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+
+      <a href="account.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    const amountInput = document.getElementById('rechargeAmount');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const radios = document.querySelectorAll('input[name="payMethod"]');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const bannerBalance = document.getElementById('bannerBalance');
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    let currentBalance = parseFloat(localStorage.getItem('userBalance') || '0');
+    bannerBalance.textContent = currentBalance.toFixed(2);
+
+    function updateConfirmState() {
+      const val = parseFloat(amountInput.value);
+      const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
+      if (val > 0 && selectedMethod) {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.add('ready');
+      } else {
+        confirmBtn.disabled = true;
+        confirmBtn.classList.remove('ready');
+      }
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        amountInput.value = btn.dataset.amount;
+        updateConfirmState();
+      });
+    });
+
+    amountInput.addEventListener('input', () => {
+      presetBtns.forEach(b => {
+        b.classList.toggle('selected', b.dataset.amount === amountInput.value);
+      });
+      updateConfirmState();
+    });
+
+    radios.forEach(radio => {
+      radio.addEventListener('change', updateConfirmState);
+    });
+
+    confirmBtn.addEventListener('click', () => {
+      const val = parseFloat(amountInput.value);
+      const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
+      if (!(val > 0) || !selectedMethod) return;
+
+      currentBalance += val;
+      localStorage.setItem('userBalance', currentBalance.toFixed(2));
+      bannerBalance.textContent = currentBalance.toFixed(2);
+      showToast(`Recharged ${val.toFixed(2)} via ${selectedMethod.value}`);
+    });
+  </script>
+</body>
+</html>

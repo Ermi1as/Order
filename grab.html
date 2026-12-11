@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #ffffff;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .hero-header {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    padding-bottom: 18px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+  }
+
+  .topbar {
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .stats-card {
+    background: #fff;
+    margin: 4px 12px 0;
+    border-radius: 12px;
+    padding: 14px 14px 18px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .collected-link {
+    font-size: 13px;
+    color: #1e293b;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .commission-badge {
+    background: #ff8c3a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .metrics-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .metric-label {
+    font-size: 14px;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+
+  .metric-val-lg {
+    font-size: 18px;
+    color: #0f172a;
+  }
+
+  .metric-val-md {
+    font-size: 16px;
+    color: #0f172a;
+  }
+
+  .metrics-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .metric-label-sm {
+    font-size: 13px;
+    color: #1e293b;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+
+  .val-highlight {
+    color: #f97316;
+  }
+
+  .ticker-strip {
+    background: #eef1f7;
+    margin: 12px 12px 16px;
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .speaker-icon {
+    color: #54b9bc;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: #475569;
+  }
+
+  .ticker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ticker-comm {
+    color: #4f46e5;
+  }
+
+  .actions-wrap {
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .btn-auto-grab {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: 15px "Times New Roman", Times, serif;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-auto-grab:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .btn-stop-grab {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #3d85d6;
+    border-radius: 6px;
+    background: #fff;
+    color: #2563eb;
+    font: 15px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .btn-stop-grab:active {
+    background: #f8fafc;
+  }
+
+  .notes-section {
+    padding: 0 18px;
+  }
+
+  .notes-title {
+    font-size: 15px;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+  }
+
+  .notes-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #1e3a8a;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .nav-item.active {
+    color: #3b82f6;
+  }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 40;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #fff;
+    width: 100%;
+    max-width: 320px;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #0f172a;
+    text-align: center;
+  }
+  .modal-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #334155;
+  }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .modal-btn {
+    height: 38px;
+    border-radius: 6px;
+    font: 14px "Times New Roman", Times, serif;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+  }
+  .modal-btn.submit {
+    border: 0;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <div class="hero-header">
+      <header class="topbar">
+        <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
+        <span>Grab</span>
+      </header>
+
+      <section class="stats-card">
+        <div class="card-top-row">
+          <a href="order.html" class="collected-link">Amount collected &rsaquo;</a>
+          <span class="commission-badge">comisi&oacute;n 20%</span>
+        </div>
+
+        <div class="metrics-2col">
+          <div>
+            <div class="metric-label">Today Icome</div>
+            <div class="metric-val-lg" id="todayIncome">0</div>
+          </div>
+          <div>
+            <div class="metric-label">Personal earnings</div>
+            <div class="metric-val-lg" id="personalEarnings">0.00</div>
+          </div>
+        </div>
+
+        <div class="metrics-3col">
+          <div>
+            <div class="metric-label-sm">Completed<br>orders</div>
+            <div class="metric-val-md val-highlight" id="completedOrders">0</div>
+          </div>
+          <div>
+            <div class="metric-label-sm">Pending<br>orders</div>
+            <div class="metric-val-md" id="pendingOrders">0</div>
+          </div>
+          <div>
+            <div class="metric-label-sm">Unfinished<br>orders</div>
+            <div class="metric-val-md" id="unfinishedOrders">0</div>
+          </div>
+        </div>
+
+        <div class="metrics-2col" style="margin-bottom: 0;">
+          <div>
+            <div class="metric-label">Frozen amount</div>
+            <div class="metric-val-md" id="frozenAmount">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">Account balance</div>
+            <div class="metric-val-md" id="accountBalance">0.00</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="ticker-strip" aria-label="Recent commissions">
+      <div class="speaker-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+      </div>
+      <div class="ticker-lines" id="tickerLines">
+        <div class="ticker-row">
+          <span>736***947</span>
+          <span class="ticker-comm">comisi&oacute;n 4481.00</span>
+          <span>2026-12-11 19:02:29</span>
+        </div>
+        <div class="ticker-row">
+          <span>774***822</span>
+          <span class="ticker-comm">comisi&oacute;n 3275.00</span>
+          <span>2026-12-11 19:02:46</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions-wrap">
+      <button type="button" class="btn-auto-grab" id="autoGrabBtn">Auto - Grab</button>
+      <button type="button" class="btn-stop-grab" id="stopGrabBtn">Stop Grab</button>
+    </section>
+
+    <section class="notes-section">
+      <div class="notes-title">Notes</div>
+      <p class="notes-text">
+        Orders are matched automatically based on your current account balance. Please complete and submit each matched order as soon as possible. If you have any questions, please contact customer service.
+      </p>
+    </section>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+
+      <a href="grab.html" class="nav-item nav-center-wrap active">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+
+      <a href="account.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div class="modal-backdrop" id="orderModal">
+      <div class="modal-box">
+        <div class="modal-title">Order Matched</div>
+        <div class="modal-row">
+          <span>Order Number:</span>
+          <strong id="modalOrderId">#ORD-1029</strong>
+        </div>
+        <div class="modal-row">
+          <span>Order Amount:</span>
+          <strong id="modalOrderAmt">0.00</strong>
+        </div>
+        <div class="modal-row">
+          <span>Commission (20%):</span>
+          <strong id="modalOrderComm" style="color:#ff8c3a;">0.00</strong>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn" id="cancelOrderBtn">Later</button>
+          <button type="button" class="modal-btn submit" id="submitOrderBtn">Submit Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    const autoGrabBtn = document.getElementById('autoGrabBtn');
+    const stopGrabBtn = document.getElementById('stopGrabBtn');
+    const orderModal = document.getElementById('orderModal');
+    const submitOrderBtn = document.getElementById('submitOrderBtn');
+    const cancelOrderBtn = document.getElementById('cancelOrderBtn');
+
+    let balance = parseFloat(localStorage.getItem('userBalance') || '0');
+    let earnings = parseFloat(localStorage.getItem('personalEarnings') || '0');
+    let frozen = parseFloat(localStorage.getItem('frozenAmount') || '0');
+    let ordersList = JSON.parse(localStorage.getItem('ordersList') || '[]');
+    let grabTimer = null;
+
+    function getStats() {
+      const completed = ordersList.filter(o => o.status === 'completed').length;
+      const pending = ordersList.filter(o => o.status === 'pending').length;
+      return { completed, pending };
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderStats() {
+      const { completed, pending } = getStats();
+      document.getElementById('todayIncome').textContent = earnings > 0 ? earnings.toFixed(2) : '0';
+      document.getElementById('personalEarnings').textContent = earnings.toFixed(2);
+      document.getElementById('completedOrders').textContent = completed;
+      document.getElementById('pendingOrders').textContent = pending;
+      document.getElementById('frozenAmount').textContent = frozen.toFixed(2);
+      document.getElementById('accountBalance').textContent = balance.toFixed(2);
+    }
+
+    function saveAll() {
+      const { completed, pending } = getStats();
+      localStorage.setItem('userBalance', balance.toFixed(2));
+      localStorage.setItem('personalEarnings', earnings.toFixed(2));
+      localStorage.setItem('frozenAmount', frozen.toFixed(2));
+      localStorage.setItem('completedOrders', String(completed));
+      localStorage.setItem('pendingOrders', String(pending));
+      localStorage.setItem('ordersList', JSON.stringify(ordersList));
+    }
+
+    renderStats();
+
+    autoGrabBtn.addEventListener('click', () => {
+      const existingPending = ordersList.find(o => o.status === 'pending');
+      if (existingPending) {
+        showToast('Please submit your pending order first.');
+        document.getElementById('modalOrderId').textContent = existingPending.id;
+        document.getElementById('modalOrderAmt').textContent = existingPending.amount.toFixed(2);
+        document.getElementById('modalOrderComm').textContent = existingPending.commission.toFixed(2);
+        orderModal.classList.add('open');
+        return;
+      }
+
+      if (balance <= 0) {
+        showToast('Insufficient balance. Please recharge first.');
+        return;
+      }
+
+      autoGrabBtn.disabled = true;
+      autoGrabBtn.textContent = 'Matching order...';
+
+      grabTimer = setTimeout(() => {
+        const orderAmt = +(balance * 0.5).toFixed(2);
+        const commAmt = +(orderAmt * 0.20).toFixed(2);
+        const newOrder = {
+          id: '#ORD-' + Math.floor(1000 + Math.random() * 9000),
+          amount: orderAmt,
+          commission: commAmt,
+          status: 'pending',
+          time: new Date().toLocaleString()
+        };
+
+        ordersList.unshift(newOrder);
+        frozen = orderAmt;
+        balance = +(balance - orderAmt).toFixed(2);
+        saveAll();
+        renderStats();
+
+        document.getElementById('modalOrderId').textContent = newOrder.id;
+        document.getElementById('modalOrderAmt').textContent = newOrder.amount.toFixed(2);
+        document.getElementById('modalOrderComm').textContent = newOrder.commission.toFixed(2);
+        orderModal.classList.add('open');
+
+        autoGrabBtn.disabled = false;
+        autoGrabBtn.textContent = 'Auto - Grab';
+      }, 1000);
+    });
+
+    stopGrabBtn.addEventListener('click', () => {
+      if (grabTimer) {
+        clearTimeout(grabTimer);
+        grabTimer = null;
+      }
+      autoGrabBtn.disabled = false;
+      autoGrabBtn.textContent = 'Auto - Grab';
+      showToast('Auto-Grab stopped');
+    });
+
+    cancelOrderBtn.addEventListener('click', () => {
+      orderModal.classList.remove('open');
+      showToast('Order saved in pending');
+    });
+
+    submitOrderBtn.addEventListener('click', () => {
+      const pendingOrder = ordersList.find(o => o.status === 'pending');
+      if (!pendingOrder) return;
+
+      pendingOrder.status = 'completed';
+      pendingOrder.completedTime = new Date().toLocaleString();
+      balance = +(balance + pendingOrder.amount + pendingOrder.commission).toFixed(2);
+      earnings = +(earnings + pendingOrder.commission).toFixed(2);
+      frozen = 0;
+
+      saveAll();
+      renderStats();
+      orderModal.classList.remove('open');
+      showToast('Order completed! Commission added.');
+    });
+  </script>
+</body>
+</html>

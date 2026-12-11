@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f2f5fa;
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  /* Top Header Bar */
+  .topbar {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  /* Sub-header Filter Tabs Bar */
+  .filter-bar {
+    background: #3d7cb8;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 12px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font: bold 13px "Times New Roman", Times, serif;
+    color: #a9cce8;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: #3d85d6;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Empty State */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 58px 20px 30px;
+    text-align: center;
+  }
+
+  .empty-illustration {
+    width: 170px;
+    height: 120px;
+    margin-bottom: 16px;
+  }
+
+  .empty-text {
+    font-size: 14px;
+    color: #111827;
+    margin-bottom: 24px;
+  }
+
+  .grab-now-btn {
+    display: inline-block;
+    width: 148px;
+    height: 40px;
+    line-height: 40px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #549cf8 0%, #24c3fc 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(36, 195, 252, 0.25);
+  }
+
+  /* Order Cards List (when records exist) */
+  .records-list {
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .record-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .record-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+
+  .record-id {
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  .status-pill {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+  }
+  .status-pending {
+    background: #fff7ed;
+    color: #ea580c;
+  }
+  .status-completed {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+
+  .record-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+
+  .record-submit-btn {
+    margin-top: 8px;
+    width: 100%;
+    height: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: bold 13px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+
+  /* Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .nav-item.active {
+    color: #3b82f6;
+  }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <!-- Top Header -->
+    <header class="topbar">
+      <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
+      <span>Record</span>
+    </header>
+
+    <!-- Filter Tabs -->
+    <div class="filter-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="pending">Pending</button>
+      <button type="button" class="tab-btn" data-tab="completed">Completed</button>
+      <button type="button" class="tab-btn" data-tab="settlement">Settlement</button>
+    </div>
+
+    <!-- Dynamic Records Container -->
+    <div id="recordsContainer"></div>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+
+      <a href="order.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+
+      <a href="account.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    const container = document.getElementById('recordsContainer');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    let activeTab = 'pending';
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function renderEmptyState() {
+      container.innerHTML = `
+        <section class="empty-state">
+          <svg class="empty-illustration" viewBox="0 0 200 140" fill="none">
+            <ellipse cx="100" cy="116" rx="76" ry="14" fill="#e4eaf3"/>
+            <ellipse cx="100" cy="112" rx="54" ry="10" fill="#d6dfec"/>
+            <!-- Left small tree -->
+            <rect x="44" y="84" width="3" height="16" fill="#cbd5e1"/>
+            <circle cx="45.5" cy="79" r="9" fill="#dce4f0"/>
+            <!-- Right small tree -->
+            <rect x="152" y="86" width="3" height="14" fill="#cbd5e1"/>
+            <circle cx="153.5" cy="81" r="8" fill="#dce4f0"/>
+            <!-- Open Box -->
+            <polygon points="72,66 100,56 128,66 100,76" fill="#cbd5e1"/>
+            <polygon points="72,66 100,76 100,108 72,98" fill="#dbe3ef"/>
+            <polygon points="128,66 100,76 100,108 128,98" fill="#cbd5e1"/>
+            <!-- Box Flaps -->
+            <polygon points="72,66 100,76 92,86 64,75" fill="#e2e8f0"/>
+            <polygon points="128,66 100,76 108,86 136,75" fill="#d5deeb"/>
+            <!-- Label lines on box -->
+            <rect x="78" y="84" width="16" height="4" rx="1" fill="#f8fafc"/>
+            <line x1="106" y1="88" x2="122" y2="83" stroke="#e2e8f0" stroke-width="2"/>
+            <line x1="106" y1="93" x2="122" y2="88" stroke="#e2e8f0" stroke-width="2"/>
+            <!-- Dashed flight path & paper plane -->
+            <path d="M96 58 C88 46, 102 42, 114 34" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <polygon points="116,32 134,24 124,38 121,34" fill="#d5deeb"/>
+          </svg>
+          <div class="empty-text">No records</div>
+          <a href="grab.html" class="grab-now-btn">Grab Now</a>
+        </section>
+      `;
+    }
+
+    function submitPendingOrder(orderId) {
+      const ordersList = JSON.parse(localStorage.getItem('ordersList') || '[]');
+      const target = ordersList.find(o => o.id === orderId && o.status === 'pending');
+      if (!target) return;
+
+      let balance = parseFloat(localStorage.getItem('userBalance') || '0');
+      let earnings = parseFloat(localStorage.getItem('personalEarnings') || '0');
+
+      target.status = 'completed';
+      target.completedTime = new Date().toLocaleString();
+      balance = +(balance + target.amount + target.commission).toFixed(2);
+      earnings = +(earnings + target.commission).toFixed(2);
+
+      const completedCount = ordersList.filter(o => o.status === 'completed').length;
+      const pendingCount = ordersList.filter(o => o.status === 'pending').length;
+
+      localStorage.setItem('ordersList', JSON.stringify(ordersList));
+      localStorage.setItem('userBalance', balance.toFixed(2));
+      localStorage.setItem('personalEarnings', earnings.toFixed(2));
+      localStorage.setItem('frozenAmount', '0.00');
+      localStorage.setItem('completedOrders', String(completedCount));
+      localStorage.setItem('pendingOrders', String(pendingCount));
+
+      showToast('Order submitted! Commission added.');
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const ordersList = JSON.parse(localStorage.getItem('ordersList') || '[]');
+      let filtered = [];
+
+      if (activeTab === 'pending') {
+        filtered = ordersList.filter(o => o.status === 'pending');
+      } else if (activeTab === 'completed') {
+        filtered = ordersList.filter(o => o.status === 'completed');
+      } else {
+        filtered = ordersList.filter(o => o.status === 'settlement');
+      }
+
+      if (filtered.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      container.innerHTML = `<section class="records-list">` + filtered.map(order => `
+        <article class="record-card">
+          <div class="record-head">
+            <span class="record-id">${order.id}</span>
+            <span class="status-pill status-${order.status}">${order.status}</span>
+          </div>
+          <div class="record-row">
+            <span>Order Amount:</span>
+            <strong>${Number(order.amount).toFixed(2)}</strong>
+          </div>
+          <div class="record-row">
+            <span>Commission (20%):</span>
+            <strong style="color:#ff8c3a;">+${Number(order.commission).toFixed(2)}</strong>
+          </div>
+          <div class="record-row" style="margin-bottom:0;">
+            <span>Time:</span>
+            <span>${order.time}</span>
+          </div>
+          ${order.status === 'pending' ? `<button type="button" class="record-submit-btn" onclick="submitPendingOrder('${order.id}')">Submit Order</button>` : ''}
+        </article>
+      `).join('') + `</section>`;
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderRecords();
+      });
+    });
+
+    renderRecords();
+  </script>
+</body>
+</html>
