@@ -830,25 +830,31 @@
     }
     applyDepositCategoryVisibility();
 
-    // Pre-fill deposit amount if user has an active Special 2x Spin Reward offer
-    (function () {
+    // Render at most one Special Reward banner (prevents repeated duplicate banners)
+    function renderSingleSpecialOfferBanner() {
+      document.querySelectorAll('#special2xRewardBanner, .special-2x-reward-banner').forEach(el => el.remove());
       const currentPhone = localStorage.getItem('userPhone') || '63636536363';
       const savedOffer = JSON.parse(localStorage.getItem(`pendingDoubleOffer_${currentPhone}`) || 'null');
       const params = new URLSearchParams(window.location.search);
       const promoAmt = parseFloat(params.get('amount') || (savedOffer ? savedOffer.requiredDeposit : 0) || '0');
       const bonus2x = parseFloat(params.get('bonus2x') || (savedOffer ? savedOffer.bonus2x : 0) || '0');
-      if (promoAmt > 0 && amountInput) {
-        amountInput.value = promoAmt.toFixed(2);
-        updateConfirmState();
+      if (promoAmt > 0 && amountInput && amountInput.parentElement) {
+        if (!amountInput.value) {
+          amountInput.value = promoAmt.toFixed(2);
+          updateConfirmState();
+        }
         if (bonus2x > 0) {
           const banner = document.createElement('div');
-          banner.style.cssText = 'background:#ecfdf5;border:1px solid #86efac;color:#065f46;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:bold;margin-bottom:12px;text-align:center;';
+          banner.id = 'special2xRewardBanner';
+          banner.className = 'special-2x-reward-banner';
+          banner.style.cssText = 'background:#ecfdf5;border:1px solid #86efac;color:#065f46;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:normal;margin-bottom:12px;text-align:center;';
           const multVal = parseFloat(params.get('mult') || (savedOffer ? savedOffer.multiplier : 2) || '2');
           banner.textContent = `Special ${multVal}x Spin Reward Active: Deposit ${promoAmt.toFixed(2)} to receive +${bonus2x.toFixed(2)}!`;
           amountInput.parentElement.insertBefore(banner, amountInput);
         }
       }
-    })();
+    }
+    renderSingleSpecialOfferBanner();
 
 
 
@@ -1186,50 +1192,62 @@
     }
     applyDepositCategoryVisibility();
 
-    // Pre-fill deposit amount if user has an active Special 2x Spin Reward offer
-    (function () {
+    // Render at most one Special Reward banner (prevents repeated duplicate banners)
+    function renderSingleSpecialOfferBanner() {
+      document.querySelectorAll('#special2xRewardBanner, .special-2x-reward-banner').forEach(el => el.remove());
       const currentPhone = localStorage.getItem('userPhone') || '63636536363';
       const savedOffer = JSON.parse(localStorage.getItem(`pendingDoubleOffer_${currentPhone}`) || 'null');
       const params = new URLSearchParams(window.location.search);
       const promoAmt = parseFloat(params.get('amount') || (savedOffer ? savedOffer.requiredDeposit : 0) || '0');
       const bonus2x = parseFloat(params.get('bonus2x') || (savedOffer ? savedOffer.bonus2x : 0) || '0');
-      if (promoAmt > 0 && amountInput) {
-        amountInput.value = promoAmt.toFixed(2);
-        updateConfirmState();
+      if (promoAmt > 0 && amountInput && amountInput.parentElement) {
+        if (!amountInput.value) {
+          amountInput.value = promoAmt.toFixed(2);
+          updateConfirmState();
+        }
         if (bonus2x > 0) {
           const banner = document.createElement('div');
-          banner.style.cssText = 'background:#ecfdf5;border:1px solid #86efac;color:#065f46;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:bold;margin-bottom:12px;text-align:center;';
+          banner.id = 'special2xRewardBanner';
+          banner.className = 'special-2x-reward-banner';
+          banner.style.cssText = 'background:#ecfdf5;border:1px solid #86efac;color:#065f46;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:normal;margin-bottom:12px;text-align:center;';
           const multVal = parseFloat(params.get('mult') || (savedOffer ? savedOffer.multiplier : 2) || '2');
           banner.textContent = `Special ${multVal}x Spin Reward Active: Deposit ${promoAmt.toFixed(2)} to receive +${bonus2x.toFixed(2)}!`;
           amountInput.parentElement.insertBefore(banner, amountInput);
         }
       }
-    })();
+    }
+    renderSingleSpecialOfferBanner();
 
 
     function syncStep3AndBalance() {
       refreshBalance();
       applyDepositCategoryVisibility();
 
-    // Pre-fill deposit amount if user has an active Special 2x Spin Reward offer
-    (function () {
+    // Render at most one Special Reward banner (prevents repeated duplicate banners)
+    function renderSingleSpecialOfferBanner() {
+      document.querySelectorAll('#special2xRewardBanner, .special-2x-reward-banner').forEach(el => el.remove());
       const currentPhone = localStorage.getItem('userPhone') || '63636536363';
       const savedOffer = JSON.parse(localStorage.getItem(`pendingDoubleOffer_${currentPhone}`) || 'null');
       const params = new URLSearchParams(window.location.search);
       const promoAmt = parseFloat(params.get('amount') || (savedOffer ? savedOffer.requiredDeposit : 0) || '0');
       const bonus2x = parseFloat(params.get('bonus2x') || (savedOffer ? savedOffer.bonus2x : 0) || '0');
-      if (promoAmt > 0 && amountInput) {
-        amountInput.value = promoAmt.toFixed(2);
-        updateConfirmState();
+      if (promoAmt > 0 && amountInput && amountInput.parentElement) {
+        if (!amountInput.value) {
+          amountInput.value = promoAmt.toFixed(2);
+          updateConfirmState();
+        }
         if (bonus2x > 0) {
           const banner = document.createElement('div');
-          banner.style.cssText = 'background:#ecfdf5;border:1px solid #86efac;color:#065f46;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:bold;margin-bottom:12px;text-align:center;';
+          banner.id = 'special2xRewardBanner';
+          banner.className = 'special-2x-reward-banner';
+          banner.style.cssText = 'background:#ecfdf5;border:1px solid #86efac;color:#065f46;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:normal;margin-bottom:12px;text-align:center;';
           const multVal = parseFloat(params.get('mult') || (savedOffer ? savedOffer.multiplier : 2) || '2');
           banner.textContent = `Special ${multVal}x Spin Reward Active: Deposit ${promoAmt.toFixed(2)} to receive +${bonus2x.toFixed(2)}!`;
           amountInput.parentElement.insertBefore(banner, amountInput);
         }
       }
-    })();
+    }
+    renderSingleSpecialOfferBanner();
 
       if (currentStep === 3 && activeOrderId) {
         const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');

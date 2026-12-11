@@ -488,7 +488,7 @@
 
     function getSpinConfig() {
       const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
-      const base = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length >= 15)
+      const base = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length > 0)
         ? cfg.spinConfig
         : defaultSpinConfig;
       const uCtrl = getUserSpinControl();
@@ -651,9 +651,10 @@
 
       let winIdx = -1;
       if (cfg.nextPrizeId) {
-        winIdx = prizes.findIndex(p => p.id === cfg.nextPrizeId);
+        winIdx = prizes.findIndex(p => String(p.id) === String(cfg.nextPrizeId) || String(p.label) === String(cfg.nextPrizeId));
         const uCtrl = getUserSpinControl();
         delete uCtrl.nextPrizeId;
+        delete uCtrl.manualNegAmount;
         saveUserSpinControl(uCtrl);
       }
 
@@ -745,7 +746,7 @@
         isSpinning = false;
         const won = prizes[winIdx];
         const rawVal = Number(won.value || 0);
-        const isNegativeOr2x = rawVal < 0 || won.type === 'Deposit Bonus (2x)';
+        const isNegativeOr2x = rawVal < 0 || won.type === 'Deposit Bonus (2x)' || /^-\s*\d/.test(String(won.label || '').trim());
 
         const modal = document.getElementById('spinResultModal');
         const modalTop = document.getElementById('spinModalTop');
