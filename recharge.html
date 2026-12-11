@@ -25,6 +25,7 @@
     color: #1e293b;
   }
 
+  /* Top Header Bar */
   .topbar {
     background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     color: #fff;
@@ -43,19 +44,24 @@
     text-decoration: none;
     font-size: 22px;
     line-height: 1;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
   }
 
+  /* Teal Balance Banner */
   .balance-banner {
     background: #236e8c;
     color: #fff;
-    padding: 24px 18px 46px;
+    padding: 20px 18px 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
   .balance-banner-title {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: normal;
   }
 
@@ -64,18 +70,50 @@
     font-weight: bold;
   }
 
+  /* Overlapping White Container */
   .sheet {
     background: #fff;
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
     margin-top: -16px;
-    padding: 22px 18px 16px;
+    padding: 18px 16px 20px;
   }
+
+  /* Step Indicator Bar */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .step-pill {
+    text-align: center;
+    font-size: 11px;
+    padding: 5px 4px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: bold;
+  }
+  .step-pill.active {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .step-pill.done {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
 
   .amount-input-wrap {
     border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 10px;
-    margin-bottom: 16px;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
   }
 
   .amount-input {
@@ -86,26 +124,24 @@
     color: #0f172a;
     background: transparent;
   }
-  .amount-input::placeholder {
-    color: #94a3b8;
-  }
+  .amount-input::placeholder { color: #94a3b8; }
 
   .section-heading {
     font-size: 14px;
     font-weight: bold;
     color: #1e293b;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .preset-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 18px;
   }
 
   .preset-btn {
-    height: 42px;
+    height: 40px;
     background: #f2f2f2;
     border: 1px solid transparent;
     border-radius: 6px;
@@ -122,11 +158,12 @@
     font-weight: bold;
   }
 
+  /* Primary Payment Methods List */
   .method-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    margin-bottom: 22px;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .method-row {
@@ -134,7 +171,14 @@
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    padding: 4px 0;
+    padding: 8px 10px;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .method-row.selected {
+    border-color: #3d85d6;
+    background: #f8fbff;
   }
 
   .method-left {
@@ -143,13 +187,14 @@
     gap: 10px;
     font-size: 14px;
     color: #1e293b;
+    font-weight: bold;
   }
 
   .method-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    background: #f1f5f9;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background: #eff6ff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -166,12 +211,10 @@
     outline: none;
     cursor: pointer;
     position: relative;
+    flex-shrink: 0;
   }
 
-  .method-radio:checked {
-    border-color: #3d85d6;
-  }
-
+  .method-radio:checked { border-color: #3d85d6; }
   .method-radio:checked::after {
     content: "";
     position: absolute;
@@ -183,6 +226,72 @@
     background: #3d85d6;
   }
 
+  /* Secondary Sub-Options Drawer */
+  .sub-options-box {
+    display: none;
+    background: #f8fafc;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 18px;
+  }
+  .sub-options-box.open { display: block; }
+
+  .sub-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+  }
+
+  .sub-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sub-option-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: "Times New Roman", Times, serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  .sub-option-btn.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  .sub-opt-name {
+    font-size: 14px;
+    font-weight: bold;
+    color: #0f172a;
+  }
+  .sub-opt-meta {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .sub-opt-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: bold;
+  }
+  .sub-option-btn.active .sub-opt-badge {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  /* Buttons */
   .confirm-btn {
     width: 100%;
     height: 44px;
@@ -193,12 +302,24 @@
     font: bold 15px "Times New Roman", Times, serif;
     cursor: not-allowed;
     transition: background 0.2s;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .confirm-btn.ready {
     background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     cursor: pointer;
+  }
+
+  .secondary-btn {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #334155;
+    font: bold 14px "Times New Roman", Times, serif;
+    cursor: pointer;
+    margin-top: 8px;
   }
 
   .tip-box {
@@ -207,6 +328,121 @@
     color: #475569;
   }
 
+  /* Step 2: Payment Instructions & Proof Form */
+  .pay-summary-card {
+    background: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .pay-amount-big {
+    font-size: 24px;
+    font-weight: bold;
+    color: #1d4ed8;
+    text-align: center;
+    margin: 4px 0 10px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed #cbd5e1;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .detail-row:last-child { border-bottom: 0; }
+  .detail-label { color: #64748b; }
+  .detail-val {
+    font-weight: bold;
+    color: #0f172a;
+    text-align: right;
+    word-break: break-all;
+  }
+
+  .copy-mini-btn {
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font: 11px "Times New Roman", Times, serif;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .qr-box {
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #1e293b;
+    margin-bottom: 5px;
+  }
+
+  .field-input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0 10px;
+    font: 14px "Times New Roman", Times, serif;
+    margin-bottom: 12px;
+    color: #0f172a;
+  }
+
+  .proof-preview {
+    width: 100%;
+    max-height: 120px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  /* Step 3: Verification Status Screen */
+  .status-hero {
+    text-align: center;
+    padding: 16px 10px 18px;
+  }
+  .status-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+  }
+  .status-icon.pending { background: #fff7ed; color: #ea580c; border: 2px solid #fdba74; }
+  .status-icon.approved { background: #ecfdf5; color: #16a34a; border: 2px solid #86efac; }
+  .status-icon.rejected { background: #fef2f2; color: #dc2626; border: 2px solid #fca5a5; }
+
+  .status-heading {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .status-sub {
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  /* Bottom Navigation Bar */
   .bottom-nav {
     position: fixed;
     bottom: 0;
@@ -233,9 +469,7 @@
     font-size: 11px;
   }
 
-  .nav-item.active {
-    color: #3b82f6;
-  }
+  .nav-item.active { color: #3b82f6; }
 
   .nav-center-wrap {
     position: relative;
@@ -279,8 +513,8 @@
 <body>
   <main class="screen">
     <header class="topbar">
-      <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
-      <span>Recharge</span>
+      <button type="button" id="topBackBtn" class="back-btn" aria-label="Back">&#8249;</button>
+      <span id="topbarTitle">Recharge</span>
     </header>
 
     <section class="balance-banner">
@@ -289,69 +523,120 @@
     </section>
 
     <section class="sheet">
-      <div class="amount-input-wrap">
-        <input
-          type="number"
-          id="rechargeAmount"
-          class="amount-input"
-          placeholder="Please enter amount"
-          min="1"
-          step="any"
-        >
+      <!-- 3-Step Progress Header -->
+      <div class="stepper">
+        <div class="step-pill active" id="pillStep1">1. Select Option</div>
+        <div class="step-pill" id="pillStep2">2. Transfer &amp; Proof</div>
+        <div class="step-pill" id="pillStep3">3. Verification</div>
       </div>
 
-      <div class="section-heading">Select or enter recharge amount</div>
+      <!-- STEP 1: Amount, Primary Method & Secondary Option Selection -->
+      <div class="step-panel active" id="step1Panel">
+        <div class="amount-input-wrap">
+          <input
+            type="number"
+            id="rechargeAmount"
+            class="amount-input"
+            placeholder="Please enter amount"
+            min="1"
+            step="any"
+          >
+        </div>
 
-      <div class="preset-grid">
-        <button type="button" class="preset-btn" data-amount="100">100</button>
-        <button type="button" class="preset-btn" data-amount="300">300</button>
-        <button type="button" class="preset-btn" data-amount="800">800</button>
+        <div class="section-heading">Select or enter recharge amount</div>
+
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-amount="100">100</button>
+          <button type="button" class="preset-btn" data-amount="300">300</button>
+          <button type="button" class="preset-btn" data-amount="800">800</button>
+        </div>
+
+        <div class="section-heading">Choose deposit category</div>
+        <div class="method-list">
+          <label class="method-row" data-method="Bank Deposit">
+            <div class="method-left">
+              <span class="method-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 10h18M5 6h14l2 4H3l2-4zM6 10v8M10 10v8M14 10v8M18 10v8M3 18h18"/>
+                </svg>
+              </span>
+              <span>Bank Deposit</span>
+            </div>
+            <input type="radio" name="payMethod" value="Bank Deposit" class="method-radio">
+          </label>
+
+          <label class="method-row" data-method="USDT Deposit">
+            <div class="method-left">
+              <span class="method-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M8 8h8M12 8v8M8.5 11.5c0 1.2 7 1.2 7 0"/>
+                </svg>
+              </span>
+              <span>USDT Deposit</span>
+            </div>
+            <input type="radio" name="payMethod" value="USDT Deposit" class="method-radio">
+          </label>
+
+          <label class="method-row" data-method="Agent Deposit">
+            <div class="method-left">
+              <span class="method-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M5 20c1.5-4 12.5-4 14 0"/>
+                </svg>
+              </span>
+              <span>Agent Deposit</span>
+            </div>
+            <input type="radio" name="payMethod" value="Agent Deposit" class="method-radio">
+          </label>
+        </div>
+
+        <!-- Secondary Option List (Shown after selecting Bank, USDT, or Agent) -->
+        <div class="sub-options-box" id="subOptionsBox">
+          <div class="sub-title" id="subOptionsTitle">Select channel</div>
+          <div class="sub-grid" id="subOptionsGrid"></div>
+        </div>
+
+        <button type="button" id="confirmBtn" class="confirm-btn" disabled>Confirm</button>
+
+        <p class="tip-box">
+          Tip: Select a deposit category and choose a specific bank, USDT network, or verified agent. You will receive exact payment details on the next step.
+        </p>
       </div>
 
-      <div class="method-list">
-        <label class="method-row">
-          <div class="method-left">
-            <span class="method-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="5" width="20" height="14" rx="2"/>
-                <path d="M2 10h20"/>
-              </svg>
-            </span>
-            <span>Channel 1</span>
-          </div>
-          <input type="radio" name="payMethod" value="Channel 1" class="method-radio">
-        </label>
+      <!-- STEP 2: Destination Payment Details & Proof Submission -->
+      <div class="step-panel" id="step2Panel">
+        <div class="pay-summary-card">
+          <div style="text-align:center;font-size:12px;color:#475569;">Amount to Transfer</div>
+          <div class="pay-amount-big" id="step2Amount">0.00</div>
+          <div id="step2DetailsRows"></div>
+          <div id="step2QrWrap"></div>
+        </div>
 
-        <label class="method-row">
-          <div class="method-left">
-            <span class="method-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-              </svg>
-            </span>
-            <span>Online Top-up</span>
-          </div>
-          <input type="radio" name="payMethod" value="Online Top-up" class="method-radio">
-        </label>
+        <div id="step2InputsWrap"></div>
 
-        <label class="method-row">
-          <div class="method-left">
-            <span class="method-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 10h18M5 6h14l2 4H3l2-4zM6 10v8M10 10v8M14 10v8M18 10v8M3 18h18"/>
-              </svg>
-            </span>
-            <span>Bank Transfer</span>
-          </div>
-          <input type="radio" name="payMethod" value="Bank Transfer" class="method-radio">
-        </label>
+        <label class="field-label" for="proofFileInput">Upload Payment Receipt Screenshot (Optional)</label>
+        <input type="file" id="proofFileInput" accept="image/*" class="field-input" style="padding-top:6px;">
+        <img id="proofPreview" class="proof-preview" alt="Receipt preview">
+
+        <button type="button" id="submitProofBtn" class="confirm-btn ready">I Have Paid &mdash; Submit Proof</button>
+        <button type="button" id="backToStep1Btn" class="secondary-btn">Change Amount or Channel</button>
       </div>
 
-      <button type="button" id="confirmBtn" class="confirm-btn" disabled>Confirm</button>
+      <!-- STEP 3: Order Verification & Receipt Status -->
+      <div class="step-panel" id="step3Panel">
+        <div class="status-hero">
+          <div class="status-icon pending" id="stIcon">&#8987;</div>
+          <div class="status-heading" id="stHeading">Pending Admin Verification</div>
+          <div class="status-sub" id="stSub">Your deposit proof has been submitted. Balance updates automatically once approved.</div>
+        </div>
 
-      <p class="tip-box">
-        Tip: Please verify the payment channel and transfer the exact amount before confirming. Funds will be credited to your account balance automatically after verification.
-      </p>
+        <div class="pay-summary-card" id="step3SummaryCard"></div>
+
+        <a href="account.html" class="confirm-btn ready" style="display:block;text-align:center;line-height:44px;text-decoration:none;">Go to Account</a>
+        <button type="button" id="newDepositBtn" class="secondary-btn">Make Another Deposit</button>
+      </div>
     </section>
 
     <nav class="bottom-nav">
@@ -400,32 +685,214 @@
   </main>
 
   <script>
+    // Default deposit channels (overridable via Admin Panel appConfig.depositChannels)
+    const defaultChannels = {
+      "Bank Deposit": [
+        {
+          id: "bank-cbe",
+          name: "Commercial Bank of Ethiopia (CBE)",
+          badge: "Instant",
+          accountName: "MERCHANT TRADING PLC",
+          accountNumber: "1000482910475",
+          extraLabel: "Branch",
+          extraValue: "Adama Main Branch"
+        },
+        {
+          id: "bank-awash",
+          name: "Awash Bank",
+          badge: "Fast",
+          accountName: "MERCHANT TRADING PLC",
+          accountNumber: "01320495817200",
+          extraLabel: "Branch",
+          extraValue: "Bole Medhanialem Branch"
+        },
+        {
+          id: "bank-telebirr",
+          name: "Telebirr Merchant Pay",
+          badge: "24/7",
+          accountName: "MERCHANT PAY",
+          accountNumber: "09453459459",
+          extraLabel: "Shortcode / Till",
+          extraValue: "884920"
+        }
+      ],
+      "USDT Deposit": [
+        {
+          id: "usdt-trc20",
+          name: "USDT - TRC20 (Tron Network)",
+          badge: "0 Fee",
+          walletAddress: "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
+          rateNote: "1 USDT = 125.00 ETB (or 1:1 USD)"
+        },
+        {
+          id: "usdt-bep20",
+          name: "USDT - BEP20 (BNB Smart Chain)",
+          badge: "Fast",
+          walletAddress: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+          rateNote: "1 USDT = 125.00 ETB (or 1:1 USD)"
+        },
+        {
+          id: "usdt-erc20",
+          name: "USDT - ERC20 (Ethereum)",
+          badge: "Verified",
+          walletAddress: "0x95222290DD7278Aa3Ddd389Cc1E1d165CC4BAfe5",
+          rateNote: "1 USDT = 125.00 ETB (or 1:1 USD)"
+        }
+      ],
+      "Agent Deposit": [
+        {
+          id: "agent-adama",
+          name: "Official Agent — Adama Center",
+          badge: "Online",
+          agentName: "Dawit Bekele (Verified Agent #104)",
+          agentPhone: "+251911248390",
+          telegramHandle: "@Adama_PayAgent"
+        },
+        {
+          id: "agent-addis",
+          name: "Official Agent — Addis Ababa (Bole)",
+          badge: "Online",
+          agentName: "Sara Tadesse (Verified Agent #108)",
+          agentPhone: "+251922847105",
+          telegramHandle: "@Bole_FastAgent"
+        },
+        {
+          id: "agent-diredawa",
+          name: "Official Agent — Dire Dawa Express",
+          badge: "24/7",
+          agentName: "Robel Girma (Verified Agent #112)",
+          agentPhone: "+251933610942",
+          telegramHandle: "@Dire_ExpressPay"
+        }
+      ]
+    };
+
+    function getChannelsData() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      return cfg.depositChannels || defaultChannels;
+    }
+
     const amountInput = document.getElementById('rechargeAmount');
     const presetBtns = document.querySelectorAll('.preset-btn');
     const radios = document.querySelectorAll('input[name="payMethod"]');
+    const methodRows = document.querySelectorAll('.method-row');
+    const subOptionsBox = document.getElementById('subOptionsBox');
+    const subOptionsTitle = document.getElementById('subOptionsTitle');
+    const subOptionsGrid = document.getElementById('subOptionsGrid');
     const confirmBtn = document.getElementById('confirmBtn');
     const bannerBalance = document.getElementById('bannerBalance');
+
+    let currentStep = 1;
+    let selectedPrimaryMethod = null;
+    let selectedSubOption = null;
+    let activeOrderId = null;
+    let uploadedProofData = "";
 
     function showToast(text) {
       const toast = document.getElementById('toast');
       toast.textContent = text;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2000);
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    let currentBalance = parseFloat(localStorage.getItem('userBalance') || '0');
-    bannerBalance.textContent = currentBalance.toFixed(2);
+    window.copyText = function (txt, label) {
+      navigator.clipboard?.writeText(txt);
+      showToast((label || 'Copied') + ' copied');
+    };
+
+    function refreshBalance() {
+      const bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      bannerBalance.textContent = bal.toFixed(2);
+    }
+    refreshBalance();
+
+    function setStep(stepNum) {
+      currentStep = stepNum;
+      document.getElementById('step1Panel').classList.toggle('active', stepNum === 1);
+      document.getElementById('step2Panel').classList.toggle('active', stepNum === 2);
+      document.getElementById('step3Panel').classList.toggle('active', stepNum === 3);
+
+      const p1 = document.getElementById('pillStep1');
+      const p2 = document.getElementById('pillStep2');
+      const p3 = document.getElementById('pillStep3');
+
+      p1.className = 'step-pill ' + (stepNum === 1 ? 'active' : 'done');
+      p2.className = 'step-pill ' + (stepNum === 2 ? 'active' : (stepNum > 2 ? 'done' : ''));
+      p3.className = 'step-pill ' + (stepNum === 3 ? 'active' : '');
+
+      const titles = {
+        1: 'Recharge',
+        2: selectedPrimaryMethod || 'Transfer Details',
+        3: 'Deposit Verification'
+      };
+      document.getElementById('topbarTitle').textContent = titles[stepNum];
+    }
+
+    document.getElementById('topBackBtn').addEventListener('click', () => {
+      if (currentStep === 2) {
+        setStep(1);
+      } else if (currentStep === 3) {
+        setStep(1);
+      } else {
+        window.location.href = 'account.html';
+      }
+    });
 
     function updateConfirmState() {
       const val = parseFloat(amountInput.value);
-      const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
-      if (val > 0 && selectedMethod) {
+      if (val > 0 && selectedPrimaryMethod && selectedSubOption) {
         confirmBtn.disabled = false;
         confirmBtn.classList.add('ready');
       } else {
         confirmBtn.disabled = true;
         confirmBtn.classList.remove('ready');
       }
+    }
+
+    function renderSubOptions(methodName) {
+      const allChannels = getChannelsData();
+      const options = allChannels[methodName] || [];
+      selectedSubOption = null;
+
+      const headings = {
+        "Bank Deposit": "Select Bank Account",
+        "USDT Deposit": "Select USDT Network",
+        "Agent Deposit": "Select Authorized Agent"
+      };
+      subOptionsTitle.textContent = headings[methodName] || "Select Option";
+
+      subOptionsGrid.innerHTML = options.map((opt, idx) => {
+        let subtitle = "";
+        if (methodName === "Bank Deposit") {
+          subtitle = `${opt.accountName} • ${opt.accountNumber}`;
+        } else if (methodName === "USDT Deposit") {
+          subtitle = `${opt.walletAddress.slice(0, 12)}...${opt.walletAddress.slice(-6)}`;
+        } else {
+          subtitle = `${opt.agentName} • ${opt.agentPhone}`;
+        }
+        return `
+          <button type="button" class="sub-option-btn" data-idx="${idx}">
+            <div>
+              <div class="sub-opt-name">${opt.name}</div>
+              <div class="sub-opt-meta">${subtitle}</div>
+            </div>
+            <span class="sub-opt-badge">${opt.badge || 'Select'}</span>
+          </button>
+        `;
+      }).join('');
+
+      subOptionsBox.classList.add('open');
+
+      subOptionsGrid.querySelectorAll('.sub-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          subOptionsGrid.querySelectorAll('.sub-option-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedSubOption = options[Number(btn.dataset.idx)];
+          updateConfirmState();
+        });
+      });
+
+      updateConfirmState();
     }
 
     presetBtns.forEach(btn => {
@@ -445,26 +912,225 @@
     });
 
     radios.forEach(radio => {
-      radio.addEventListener('change', updateConfirmState);
+      radio.addEventListener('change', () => {
+        selectedPrimaryMethod = radio.value;
+        methodRows.forEach(r => r.classList.toggle('selected', r.dataset.method === selectedPrimaryMethod));
+        renderSubOptions(selectedPrimaryMethod);
+      });
     });
 
+    // Advance from Step 1 to Step 2 (Render exact instructions & inputs for Bank, USDT, or Agent)
     confirmBtn.addEventListener('click', () => {
       const val = parseFloat(amountInput.value);
-      const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
-      if (!(val > 0) || !selectedMethod) return;
+      if (!(val > 0) || !selectedPrimaryMethod || !selectedSubOption) return;
 
-      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
-      const phone = localStorage.getItem('userPhone') || '09453459459';
-      reqs.unshift({
-        id: 'RCG-' + Math.floor(10000 + Math.random() * 90000),
+      activeOrderId = 'RCG-' + Math.floor(10000 + Math.random() * 90000);
+      uploadedProofData = "";
+      document.getElementById('proofFileInput').value = '';
+      document.getElementById('proofPreview').style.display = 'none';
+
+      document.getElementById('step2Amount').textContent = val.toFixed(2);
+      const detailsEl = document.getElementById('step2DetailsRows');
+      const qrWrap = document.getElementById('step2QrWrap');
+      const inputsWrap = document.getElementById('step2InputsWrap');
+
+      qrWrap.innerHTML = '';
+
+      if (selectedPrimaryMethod === "Bank Deposit") {
+        detailsEl.innerHTML = `
+          <div class="detail-row"><span class="detail-label">Order ID:</span><span class="detail-val">${activeOrderId}</span></div>
+          <div class="detail-row"><span class="detail-label">Selected Bank:</span><span class="detail-val">${selectedSubOption.name}</span></div>
+          <div class="detail-row"><span class="detail-label">Account Name:</span><span class="detail-val">${selectedSubOption.accountName}</span></div>
+          <div class="detail-row">
+            <span class="detail-label">Account Number:</span>
+            <span class="detail-val">${selectedSubOption.accountNumber} <button type="button" class="copy-mini-btn" onclick="copyText('${selectedSubOption.accountNumber}', 'Account number')">Copy</button></span>
+          </div>
+          <div class="detail-row"><span class="detail-label">${selectedSubOption.extraLabel || 'Branch'}:</span><span class="detail-val">${selectedSubOption.extraValue || 'Main'}</span></div>
+        `;
+        inputsWrap.innerHTML = `
+          <label class="field-label" for="senderNameInput">Your Sender Account Name *</label>
+          <input type="text" id="senderNameInput" class="field-input" placeholder="Enter full name on your bank account">
+          <label class="field-label" for="txRefInput">Bank Transaction Reference / FT Number *</label>
+          <input type="text" id="txRefInput" class="field-input" placeholder="e.g. FT2634598120">
+        `;
+      } else if (selectedPrimaryMethod === "USDT Deposit") {
+        detailsEl.innerHTML = `
+          <div class="detail-row"><span class="detail-label">Order ID:</span><span class="detail-val">${activeOrderId}</span></div>
+          <div class="detail-row"><span class="detail-label">Network:</span><span class="detail-val">${selectedSubOption.name}</span></div>
+          <div class="detail-row"><span class="detail-label">Exchange Rate:</span><span class="detail-val">${selectedSubOption.rateNote || '1 USDT = 1.00'}</span></div>
+          <div class="detail-row">
+            <span class="detail-label">Wallet Address:</span>
+            <span class="detail-val">${selectedSubOption.walletAddress} <button type="button" class="copy-mini-btn" onclick="copyText('${selectedSubOption.walletAddress}', 'USDT address')">Copy</button></span>
+          </div>
+        `;
+        qrWrap.innerHTML = `
+          <div class="qr-box">
+            <svg width="96" height="96" viewBox="0 0 100 100" fill="#0f172a">
+              <rect x="8" y="8" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="5"/>
+              <rect x="15" y="15" width="12" height="12"/>
+              <rect x="66" y="8" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="5"/>
+              <rect x="73" y="15" width="12" height="12"/>
+              <rect x="8" y="66" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="5"/>
+              <rect x="15" y="73" width="12" height="12"/>
+              <rect x="44" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="12"/>
+              <rect x="12" y="44" width="14" height="6"/><rect x="34" y="42" width="10" height="10"/>
+              <rect x="50" y="46" width="14" height="6"/><rect x="72" y="44" width="18" height="6"/>
+              <rect x="44" y="64" width="8" height="14"/><rect x="60" y="68" width="12" height="6"/>
+              <rect x="78" y="66" width="12" height="12"/><rect x="64" y="82" width="24" height="8"/>
+            </svg>
+            <div style="font-size:11px;color:#64748b;margin-top:4px;">Scan or copy ${selectedSubOption.name} address</div>
+          </div>
+        `;
+        inputsWrap.innerHTML = `
+          <label class="field-label" for="senderNameInput">Sender Wallet Address (Optional)</label>
+          <input type="text" id="senderNameInput" class="field-input" placeholder="Your sending wallet address">
+          <label class="field-label" for="txRefInput">Blockchain Transaction Hash (TXID) *</label>
+          <input type="text" id="txRefInput" class="field-input" placeholder="Paste 64-character TXID hash">
+        `;
+      } else {
+        // Agent Deposit
+        detailsEl.innerHTML = `
+          <div class="detail-row"><span class="detail-label">Order ID:</span><span class="detail-val">${activeOrderId}</span></div>
+          <div class="detail-row"><span class="detail-label">Assigned Agent:</span><span class="detail-val">${selectedSubOption.agentName}</span></div>
+          <div class="detail-row">
+            <span class="detail-label">Agent Phone:</span>
+            <span class="detail-val">${selectedSubOption.agentPhone} <button type="button" class="copy-mini-btn" onclick="copyText('${selectedSubOption.agentPhone}', 'Agent phone')">Copy</button></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Telegram:</span>
+            <span class="detail-val">${selectedSubOption.telegramHandle} <button type="button" class="copy-mini-btn" onclick="copyText('${selectedSubOption.telegramHandle}', 'Telegram handle')">Copy</button></span>
+          </div>
+        `;
+        inputsWrap.innerHTML = `
+          <label class="field-label" for="senderNameInput">Your Payment Method / Phone Used *</label>
+          <input type="text" id="senderNameInput" class="field-input" placeholder="e.g. Telebirr / Cash to Agent / CBE">
+          <label class="field-label" for="txRefInput">Agent Voucher / Receipt Code *</label>
+          <input type="text" id="txRefInput" class="field-input" placeholder="Enter voucher or transfer reference from agent">
+        `;
+      }
+
+      setStep(2);
+    });
+
+    document.getElementById('backToStep1Btn').addEventListener('click', () => setStep(1));
+
+    // Compress optional receipt image so localStorage handles it cleanly
+    document.getElementById('proofFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedProofData = canvas.toDataURL('image/jpeg', 0.65);
+          const prev = document.getElementById('proofPreview');
+          prev.src = uploadedProofData;
+          prev.style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Step 2 -> Step 3: Submit Proof to Admin Queue
+    document.getElementById('submitProofBtn').addEventListener('click', () => {
+      const txRef = document.getElementById('txRefInput')?.value.trim() || '';
+      const senderInfo = document.getElementById('senderNameInput')?.value.trim() || '';
+      const val = parseFloat(amountInput.value);
+
+      if (!txRef) {
+        showToast('Please enter the transaction reference / TXID');
+        return;
+      }
+      if (selectedPrimaryMethod !== "USDT Deposit" && !senderInfo) {
+        showToast('Please enter your sender name / payment details');
+        return;
+      }
+
+      const phone = localStorage.getItem('userPhone') || '63636536363';
+      const nowStr = new Date().toLocaleString();
+      const newReq = {
+        id: activeOrderId,
         phone: phone,
         amount: val,
-        method: selectedMethod.value,
+        method: `${selectedPrimaryMethod} (${selectedSubOption.name})`,
+        primaryMethod: selectedPrimaryMethod,
+        subOptionName: selectedSubOption.name,
+        senderInfo: senderInfo,
+        txRef: txRef,
+        proofImage: uploadedProofData,
         status: 'pending',
-        time: new Date().toLocaleString()
-      });
+        time: nowStr
+      };
+
+      const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+      reqs.unshift(newReq);
       localStorage.setItem('rechargeRequests', JSON.stringify(reqs));
-      showToast(`Recharge request (${val.toFixed(2)}) submitted for approval`);
+
+      renderStep3Status(newReq);
+      setStep(3);
+      showToast('Deposit proof submitted for verification');
+    });
+
+    function renderStep3Status(req) {
+      const iconEl = document.getElementById('stIcon');
+      const headEl = document.getElementById('stHeading');
+      const subEl = document.getElementById('stSub');
+
+      if (req.status === 'approved') {
+        iconEl.className = 'status-icon approved';
+        iconEl.innerHTML = '&#10003;';
+        headEl.textContent = 'Deposit Approved & Credited';
+        subEl.textContent = 'Your funds have been verified and added to your account balance.';
+      } else if (req.status === 'rejected') {
+        iconEl.className = 'status-icon rejected';
+        iconEl.innerHTML = '&times;';
+        headEl.textContent = 'Deposit Rejected';
+        subEl.textContent = 'Verification failed. Please check your transaction reference or contact support.';
+      } else {
+        iconEl.className = 'status-icon pending';
+        iconEl.innerHTML = '&#8987;';
+        headEl.textContent = 'Pending Admin Verification';
+        subEl.textContent = 'Your deposit proof has been submitted. Balance updates automatically once approved.';
+      }
+
+      document.getElementById('step3SummaryCard').innerHTML = `
+        <div class="detail-row"><span class="detail-label">Order ID:</span><span class="detail-val">${req.id}</span></div>
+        <div class="detail-row"><span class="detail-label">Deposit Method:</span><span class="detail-val">${req.method}</span></div>
+        <div class="detail-row"><span class="detail-label">Amount:</span><span class="detail-val">${Number(req.amount).toFixed(2)}</span></div>
+        <div class="detail-row"><span class="detail-label">Reference / TXID:</span><span class="detail-val">${req.txRef}</span></div>
+        <div class="detail-row"><span class="detail-label">Submitted At:</span><span class="detail-val">${req.time}</span></div>
+        <div class="detail-row"><span class="detail-label">Status:</span><span class="detail-val" style="text-transform:uppercase;">${req.status}</span></div>
+      `;
+    }
+
+    document.getElementById('newDepositBtn').addEventListener('click', () => {
+      amountInput.value = '';
+      presetBtns.forEach(b => b.classList.remove('selected'));
+      radios.forEach(r => r.checked = false);
+      methodRows.forEach(r => r.classList.remove('selected'));
+      subOptionsBox.classList.remove('open');
+      selectedPrimaryMethod = null;
+      selectedSubOption = null;
+      activeOrderId = null;
+      updateConfirmState();
+      setStep(1);
+    });
+
+    // Live sync if Admin approves/rejects while user is on Step 3
+    window.addEventListener('storage', () => {
+      refreshBalance();
+      if (currentStep === 3 && activeOrderId) {
+        const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
+        const found = reqs.find(r => r.id === activeOrderId);
+        if (found) renderStep3Status(found);
+      }
     });
   </script>
 </body>

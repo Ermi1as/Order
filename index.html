@@ -121,9 +121,17 @@
         users[tel] = {
           password: password,
           pin: '123456',
-          inviteCode: String(Math.floor(100000 + Math.random() * 900000))
+          inviteCode: String(Math.floor(100000 + Math.random() * 900000)),
+          balance: parseFloat(localStorage.getItem('userBalance') || '0'),
+          earnings: parseFloat(localStorage.getItem('personalEarnings') || '0'),
+          blocked: false,
+          createdAt: new Date().toLocaleString()
         };
-        localStorage.setItem('registeredUsers', JSON.stringify(users));
+      }
+      users[tel].lastLogin = new Date().toLocaleString();
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      if (typeof users[tel].balance === 'number') {
+        localStorage.setItem('userBalance', users[tel].balance.toFixed(2));
       }
 
       localStorage.setItem('userPhone', tel);

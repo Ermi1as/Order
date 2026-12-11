@@ -118,10 +118,23 @@
       } else {
         const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
         const myInviteCode = String(Math.floor(100000 + Math.random() * 900000));
-        users[tel] = { password, pin, inviteCode: myInviteCode };
+        const invitedBy = document.getElementById('invite').value.trim();
+        users[tel] = {
+          password,
+          pin,
+          inviteCode: myInviteCode,
+          invitedBy: invitedBy || '',
+          balance: 0,
+          earnings: 0,
+          blocked: false,
+          createdAt: new Date().toLocaleString()
+        };
         localStorage.setItem('registeredUsers', JSON.stringify(users));
         localStorage.setItem('userPhone', tel);
         localStorage.setItem('userInviteCode', myInviteCode);
+        localStorage.setItem('userBalance', '0.00');
+        localStorage.setItem('personalEarnings', '0.00');
+        localStorage.setItem('frozenAmount', '0.00');
         window.location.href = 'home.html';
       }
     });

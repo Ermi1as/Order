@@ -78,6 +78,103 @@
     color: #94a3b8;
   }
 
+  .task-list {
+    padding: 14px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .task-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .task-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  .task-reward {
+    background: #fff7ed;
+    color: #ea580c;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .task-desc {
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .progress-wrap {
+    margin-bottom: 12px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 5px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #54b9bc 0%, #0d95ff 100%);
+    border-radius: 999px;
+    transition: width 0.25s;
+  }
+
+  .task-btn {
+    width: 100%;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    font: bold 13px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+
+  .btn-invite {
+    background: #0d95ff;
+    color: #fff;
+  }
+
+  .btn-claim {
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+  }
+
+  .btn-claimed {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: default;
+  }
+
   .bottom-nav {
     position: fixed;
     bottom: 0;
@@ -125,6 +222,23 @@
     margin-top: -22px;
     color: #fff;
   }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -144,7 +258,9 @@
       </div>
     </section>
 
-    <div class="empty-task">no task</div>
+    <div id="tasksContainer">
+      <div class="empty-task">no task</div>
+    </div>
 
     <nav class="bottom-nav">
       <a href="home.html" class="nav-item">
@@ -153,12 +269,15 @@
         </svg>
         <span>Home</span>
       </a>
+
       <a href="recharge.html" class="nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
-          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
         </svg>
         <span>Recharge</span>
       </a>
+
       <a href="grab.html" class="nav-item nav-center-wrap">
         <div class="nav-center-btn">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
@@ -167,24 +286,132 @@
         </div>
         <span>Grab</span>
       </a>
+
       <a href="order.html" class="nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
-          <path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
         </svg>
         <span>Order</span>
       </a>
+
       <a href="account.html" class="nav-item active">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
-          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
         </svg>
         <span>Bill</span>
       </a>
     </nav>
+
+    <div id="toast" role="status"></div>
   </main>
 
   <script>
-    const count = parseInt(localStorage.getItem('invitedPeopleCount') || '0', 10);
-    document.getElementById('invitedCount').textContent = count;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getValidInvitedCount() {
+      const myCode = localStorage.getItem('userInviteCode') || '849201';
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
+      const referredUsers = Object.values(users).filter(u => u.invitedBy === myCode).length;
+      const manualCount = parseInt(localStorage.getItem('invitedPeopleCount') || '0', 10);
+      return Math.max(referredUsers, manualCount);
+    }
+
+    function copyInviteLink() {
+      const code = localStorage.getItem('userInviteCode') || '849201';
+      const shareUrl = new URL(`register.html?invite=${code}`, window.location.href).href;
+      navigator.clipboard?.writeText(shareUrl);
+      showToast('Invitation link copied');
+    }
+
+    window.claimTaskReward = function (taskId) {
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const phone = localStorage.getItem('userPhone') || 'default';
+      const claimedKey = `claimedTasks_${phone}`;
+      const claimedIds = JSON.parse(localStorage.getItem(claimedKey) || '[]');
+      if (claimedIds.includes(taskId)) return;
+
+      const count = getValidInvitedCount();
+      if (count < Number(task.targetUsers || 1)) {
+        showToast('Invite target not reached yet');
+        return;
+      }
+
+      claimedIds.push(taskId);
+      localStorage.setItem(claimedKey, JSON.stringify(claimedIds));
+
+      let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
+      bal = +(bal + Number(task.reward)).toFixed(2);
+      earn = +(earn + Number(task.reward)).toFixed(2);
+      localStorage.setItem('userBalance', bal.toFixed(2));
+      localStorage.setItem('personalEarnings', earn.toFixed(2));
+
+      showToast(`Claimed +${Number(task.reward).toFixed(2)} reward!`);
+      renderTasks();
+    };
+
+    function renderTasks() {
+      const count = getValidInvitedCount();
+      document.getElementById('invitedCount').textContent = count;
+
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]').filter(t => t.active !== false);
+      const container = document.getElementById('tasksContainer');
+
+      if (tasks.length === 0) {
+        container.innerHTML = '<div class="empty-task">no task</div>';
+        return;
+      }
+
+      const phone = localStorage.getItem('userPhone') || 'default';
+      const claimedIds = JSON.parse(localStorage.getItem(`claimedTasks_${phone}`) || '[]');
+
+      container.innerHTML = '<div class="task-list">' + tasks.map(t => {
+        const target = Math.max(1, Number(t.targetUsers || 1));
+        const pct = Math.min(100, Math.round((count / target) * 100));
+        const isClaimed = claimedIds.includes(t.id);
+        const canClaim = count >= target && !isClaimed;
+
+        let btnHtml = `<button type="button" class="task-btn btn-invite" onclick="copyInviteLink()">Invite Now</button>`;
+        if (isClaimed) {
+          btnHtml = `<button type="button" class="task-btn btn-claimed" disabled>Reward Claimed</button>`;
+        } else if (canClaim) {
+          btnHtml = `<button type="button" class="task-btn btn-claim" onclick="claimTaskReward('${t.id}')">Claim +${Number(t.reward).toFixed(2)}</button>`;
+        }
+
+        return `
+          <div class="task-card">
+            <div class="task-top">
+              <div class="task-title">${t.title}</div>
+              <span class="task-reward">+${Number(t.reward).toFixed(2)}</span>
+            </div>
+            <div class="task-desc">${t.description || `Invite ${target} valid user(s) to unlock this bonus reward.`}</div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Progress</span>
+                <span><strong>${Math.min(count, target)}</strong> / ${target} people</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('') + '</div>';
+    }
+
+    renderTasks();
+    window.addEventListener('storage', renderTasks);
   </script>
 </body>
 </html>
