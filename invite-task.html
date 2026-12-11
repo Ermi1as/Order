@@ -293,6 +293,37 @@
     z-index: 50;
   }
   #toast.show { opacity: 1; }
+
+  .blur-locked-wrap {
+    filter: blur(4.5px);
+    opacity: 0.65;
+    pointer-events: none;
+    user-select: none;
+  }
+  .day-lock-banner {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .task-features-bottom {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    border: 1px solid #e2e8f0;
+  }
+  .tf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+  .tf-row:last-child { border-bottom: 0; }
 </style>
 </head>
 <body>
@@ -316,6 +347,33 @@
     <div class="day-strip" id="dayStrip"></div>
     <div class="task-list" id="dailyTasksContainer"></div>
     <div class="task-list" id="customAdminTasksContainer" style="padding-top:0;"></div>
+
+    <!-- Task Features at Bottom -->
+    <div class="task-list" id="bottomTaskFeaturesBox" style="padding-top:0;">
+      <div class="task-features-bottom">
+        <div class="task-title" style="margin-bottom:8px;">Task Features</div>
+        <div class="tf-row">
+          <span>Day Progression</span>
+          <strong>Sequential (Day 1 &rarr; Day 30)</strong>
+        </div>
+        <div class="tf-row">
+          <span>Daily Task Earning</span>
+          <strong>200.00 Birr / Day</strong>
+        </div>
+        <div class="tf-row">
+          <span>Spin 100 Birr Rule</span>
+          <strong>1 Win Max, Then Try Again</strong>
+        </div>
+        <div class="tf-row">
+          <span>Negative Spin Offer</span>
+          <strong>Admin Multiplier (Mx)</strong>
+        </div>
+        <div class="dual-btn-row" style="margin-top:10px;">
+          <a href="spin.html" class="task-btn btn-invite">Lucky Spin</a>
+          <a href="grab.html" class="task-btn btn-claim">Order Grab</a>
+        </div>
+      </div>
+    </div>
 
     <nav class="bottom-nav">
       <a href="home.html" class="nav-item">
@@ -365,6 +423,8 @@
   <script>
     const currentPhone = localStorage.getItem('userPhone') || '63636536363';
     let selectedDay = 1;
+
+    const formDraft = { fullName: '', age: '', city: '', occupation: '' };
 
     function showToast(text) {
       const toast = document.getElementById('toast');
@@ -416,6 +476,16 @@
       localStorage.setItem(key, JSON.stringify(obj));
     }
 
+    function isDayCompleted(dayNum) {
+      const p = getDayProgress(dayNum);
+      return Boolean(p.t1 && p.t2 && p.t3);
+    }
+
+    function isDayUnlocked(dayNum) {
+      if (dayNum <= 1) return true;
+      return isDayCompleted(dayNum - 1);
+    }
+
     function creditUserReward(amount) {
       let bal = parseFloat(localStorage.getItem('userBalance') || '0');
       let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
@@ -425,15 +495,37 @@
       localStorage.setItem('personalEarnings', earn.toFixed(2));
     }
 
-    // Day 1 Task 1: Member Info Form (ONLY on Day 1 First Task)
+    function bindFormDraftListeners() {
+      const nEl = document.getElementById('d1FullName');
+      const aEl = document.getElementById('d1Age');
+      const cEl = document.getElementById('d1City');
+      const oEl = document.getElementById('d1Occupation');
+      if (nEl && !nEl.dataset.bound) {
+        nEl.dataset.bound = '1';
+        nEl.addEventListener('input', () => { formDraft.fullName = nEl.value; });
+      }
+      if (aEl && !aEl.dataset.bound) {
+        aEl.dataset.bound = '1';
+        aEl.addEventListener('input', () => { formDraft.age = aEl.value; });
+      }
+      if (cEl && !cEl.dataset.bound) {
+        cEl.dataset.bound = '1';
+        cEl.addEventListener('input', () => { formDraft.city = cEl.value; });
+      }
+      if (oEl && !oEl.dataset.bound) {
+        oEl.dataset.bound = '1';
+        oEl.addEventListener('input', () => { formDraft.occupation = oEl.value; });
+      }
+    }
+
     window.submitDay1FormTask = function () {
       const prog = getDayProgress(1);
       if (prog.t1) return;
 
-      const fullName = document.getElementById('d1FullName').value.trim();
-      const age = parseInt(document.getElementById('d1Age').value, 10);
-      const city = document.getElementById('d1City').value.trim();
-      const occupation = document.getElementById('d1Occupation').value.trim();
+      const fullName = (document.getElementById('d1FullName')?.value || formDraft.fullName || '').trim();
+      const age = parseInt(document.getElementById('d1Age')?.value || formDraft.age || '', 10);
+      const city = (document.getElementById('d1City')?.value || formDraft.city || '').trim();
+      const occupation = (document.getElementById('d1Occupation')?.value || formDraft.occupation || '').trim();
 
       if (!fullName) { showToast('Please enter your name'); return; }
       if (!(age >= 18 && age <= 99)) { showToast('Please enter a valid age (18-99)'); return; }
@@ -456,12 +548,15 @@
       prog.t1 = true;
       saveDayProgress(1, prog);
       creditUserReward(100);
-      showToast('Task 1 Completed! +100.00 Birr credited — Task 2 Unlocked!');
-      renderAllTaskUI();
+      showToast('Day 1 Task 1 Completed! +100.00 Birr credited - Task 2 Unlocked!');
+      renderAllTaskUI(true);
     };
 
-    // Days 2-30 Task 1: Grab Task Claim (+100.00 Birr)
     window.claimDailyGrabTask1 = function (dayNum) {
+      if (!isDayUnlocked(dayNum)) {
+        showToast(`Complete Day ${dayNum - 1} tasks first!`);
+        return;
+      }
       const prog = getDayProgress(dayNum);
       if (prog.t1) return;
 
@@ -474,12 +569,15 @@
       prog.t1 = true;
       saveDayProgress(dayNum, prog);
       creditUserReward(100);
-      showToast(`Day ${dayNum} Task 1 Completed! +100.00 Birr credited — Task 2 Unlocked!`);
-      renderAllTaskUI();
+      showToast(`Day ${dayNum} Task 1 Completed! +100.00 Birr credited - Task 2 Unlocked!`);
+      renderAllTaskUI(true);
     };
 
-    // Days 1-30 Task 2: Only Click & Spinning (+100.00 Birr — Locked until Task 1 is completed)
     window.completeTask2ClickAndSpin = function (dayNum) {
+      if (!isDayUnlocked(dayNum)) {
+        showToast(`Complete Day ${dayNum - 1} tasks first!`);
+        return;
+      }
       const prog = getDayProgress(dayNum);
       if (!prog.t1) {
         showToast('Locked! Complete Task 1 first.');
@@ -496,14 +594,17 @@
         if (curSpins < 2) {
           localStorage.setItem(spinsKey, '2');
         }
-        showToast(`Day ${dayNum} Task 2 Completed! +100.00 Birr credited — Task 3 Unlocked!`);
-        renderAllTaskUI();
+        showToast(`Day ${dayNum} Task 2 Completed! +100.00 Birr credited - Task 3 Unlocked!`);
+        renderAllTaskUI(true);
       }
       window.location.href = 'spin.html';
     };
 
-    // Days 1-30 Task 3: Only Spinning beside Grab -> Orders Negative Spin (Locked until Task 2 is completed)
     window.triggerTask3NegativeSpin = function (dayNum) {
+      if (!isDayUnlocked(dayNum)) {
+        showToast(`Complete Day ${dayNum - 1} tasks first!`);
+        return;
+      }
       const prog = getDayProgress(dayNum);
       if (!prog.t2) {
         showToast('Locked! Complete Task 2 first.');
@@ -523,30 +624,39 @@
       const strip = document.getElementById('dayStrip');
       let html = '';
       for (let d = 1; d <= 30; d++) {
-        const p = getDayProgress(d);
-        const allDone = p.t1 && p.t2 && p.t3;
-        html += `<button type="button" class="day-pill ${d === selectedDay ? 'active' : ''} ${allDone ? 'completed' : ''}" data-day="${d}">Day ${d}${allDone ? ' ✓' : ''}</button>`;
+        const allDone = isDayCompleted(d);
+        const unlocked = isDayUnlocked(d);
+        const lockPrefix = unlocked ? '' : '[Locked] ';
+        const doneSuffix = allDone ? ' [Done]' : '';
+        html += `<button type="button" class="day-pill ${d === selectedDay ? 'active' : ''} ${allDone ? 'completed' : ''}" data-day="${d}">${lockPrefix}Day ${d}${doneSuffix}</button>`;
       }
       strip.innerHTML = html;
       strip.querySelectorAll('.day-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedDay = parseInt(btn.dataset.day, 10);
-          renderAllTaskUI();
+          renderAllTaskUI(true);
         });
       });
     }
 
-    function renderSelectedDayTasks() {
+    function renderSelectedDayTasks(forceRebuild) {
       const dayNum = selectedDay;
       const theme = thirtyDayThemes[dayNum - 1] || thirtyDayThemes[0];
       const prog = getDayProgress(dayNum);
+      const dayUnlocked = isDayUnlocked(dayNum);
 
       document.getElementById('activeDayHeader').textContent = `Day ${dayNum} / 30`;
 
-      const t2Unlocked = Boolean(prog.t1);
-      const t3Unlocked = Boolean(prog.t2);
+      const container = document.getElementById('dailyTasksContainer');
+      const activeEl = document.activeElement;
+      const isTypingInForm = activeEl && ['d1FullName', 'd1Age', 'd1City', 'd1Occupation'].includes(activeEl.id);
+      if (!forceRebuild && isTypingInForm && container.children.length > 0) {
+        return;
+      }
 
-      // TASK 1 HTML (Day 1 = Easy Name/Age Form ONLY on Day 1 First Task; Days 2..30 = Grab Order Task)
+      const t2Unlocked = dayUnlocked && Boolean(prog.t1);
+      const t3Unlocked = dayUnlocked && Boolean(prog.t2);
+
       let task1BodyHtml = '';
       if (dayNum === 1) {
         if (prog.t1) {
@@ -561,19 +671,19 @@
           task1BodyHtml = `
             <div class="form-field">
               <label class="form-label" for="d1FullName">Full Name *</label>
-              <input type="text" id="d1FullName" class="form-input" placeholder="Enter your full name">
+              <input type="text" id="d1FullName" class="form-input" value="${formDraft.fullName}" placeholder="Enter your full name" autocomplete="name">
             </div>
             <div class="form-field">
               <label class="form-label" for="d1Age">Age *</label>
-              <input type="number" id="d1Age" class="form-input" min="18" max="99" placeholder="Enter your age (e.g. 25)">
+              <input type="number" id="d1Age" class="form-input" min="18" max="99" value="${formDraft.age}" placeholder="Enter your age (e.g. 25)">
             </div>
             <div class="form-field">
               <label class="form-label" for="d1City">City / Region *</label>
-              <input type="text" id="d1City" class="form-input" placeholder="e.g. Adama / Addis Ababa">
+              <input type="text" id="d1City" class="form-input" value="${formDraft.city}" placeholder="e.g. Adama / Addis Ababa">
             </div>
             <div class="form-field">
               <label class="form-label" for="d1Occupation">Occupation / Interest</label>
-              <input type="text" id="d1Occupation" class="form-input" placeholder="e.g. Merchant / Student">
+              <input type="text" id="d1Occupation" class="form-input" value="${formDraft.occupation}" placeholder="e.g. Merchant / Student">
             </div>
             <button type="button" class="task-btn btn-claim" onclick="submitDay1FormTask()">Submit Form &amp; Earn +100.00 Birr</button>
           `;
@@ -591,14 +701,13 @@
         }
       }
 
-      // TASK 2 HTML (Only Click & Spinning — Locked until Task 1 is completed)
       let task2BodyHtml = '';
       if (!t2Unlocked) {
         task2BodyHtml = `<button type="button" class="task-btn btn-locked" disabled>Locked &mdash; Complete Task 1 First</button>`;
       } else if (prog.t2) {
         task2BodyHtml = `
           <div class="dual-btn-row">
-            <button type="button" class="task-btn btn-claimed" disabled>+100.00 Paid ✓</button>
+            <button type="button" class="task-btn btn-claimed" disabled>+100.00 Paid [Done]</button>
             <a href="spin.html" class="task-btn btn-invite">Open Spin</a>
           </div>
         `;
@@ -606,7 +715,6 @@
         task2BodyHtml = `<button type="button" class="task-btn btn-claim" onclick="completeTask2ClickAndSpin(${dayNum})">Click Task (+100.00 Birr) &amp; Go to Spin</button>`;
       }
 
-      // TASK 3 HTML (Only Spinning beside Grab — Orders Negative Spin — Locked until Task 2 is completed)
       let task3BodyHtml = '';
       if (!t3Unlocked) {
         task3BodyHtml = `<button type="button" class="task-btn btn-locked" disabled>Locked &mdash; Complete Task 2 First</button>`;
@@ -619,46 +727,55 @@
         `;
       }
 
-      document.getElementById('dailyTasksContainer').innerHTML = `
-        <!-- Task 1 (100.00 Birr) -->
-        <div class="task-card">
-          <div class="task-top">
-            <div>
-              <span class="task-step-tag ${prog.t1 ? 'done' : ''}">${prog.t1 ? 'Task 1 Completed' : 'Task 1 • Open'}</span>
-              <div class="task-title">${theme.grabTitle}</div>
-            </div>
-            <span class="task-reward">+100.00 Birr</span>
-          </div>
-          <div class="task-desc">${theme.grabDesc}</div>
-          ${task1BodyHtml}
+      const lockNoticeHtml = !dayUnlocked ? `
+        <div class="day-lock-banner" style="margin-bottom:10px;">
+          <strong style="color:#dc2626;font-size:15px;">Day ${dayNum} Locked</strong>
+          <div style="font-size:13px;color:#475569;margin-top:4px;">Complete all Day ${dayNum - 1} tasks first to open Day ${dayNum}'s first task.</div>
         </div>
+      ` : '';
 
-        <!-- Task 2 (100.00 Birr — Locked until Task 1 complete) -->
-        <div class="task-card ${!t2Unlocked ? 'locked' : ''}">
-          <div class="task-top">
-            <div>
-              <span class="task-step-tag ${prog.t2 ? 'done' : (!t2Unlocked ? 'lock' : '')}">${prog.t2 ? 'Task 2 Completed' : (!t2Unlocked ? 'Locked • Complete Task 1' : 'Task 2 • Unlocked')}</span>
-              <div class="task-title">${theme.clickTitle}</div>
+      const tasksCardsHtml = `
+        <div class="${!dayUnlocked ? 'blur-locked-wrap' : ''}">
+          <div class="task-card" style="margin-bottom:12px;">
+            <div class="task-top">
+              <div>
+                <span class="task-step-tag ${prog.t1 ? 'done' : ''}">${prog.t1 ? 'Task 1 Completed' : 'Task 1 - Open'}</span>
+                <div class="task-title">${theme.grabTitle}</div>
+              </div>
+              <span class="task-reward">+100.00 Birr</span>
             </div>
-            <span class="task-reward">+100.00 Birr</span>
+            <div class="task-desc">${theme.grabDesc}</div>
+            ${task1BodyHtml}
           </div>
-          <div class="task-desc">Click to verify &amp; spin the wheel. Unlocks only after completing Task 1.</div>
-          ${task2BodyHtml}
-        </div>
 
-        <!-- Task 3 (Only Spinning beside Grab — Negative Spin — Locked until Task 2 complete) -->
-        <div class="task-card ${!t3Unlocked ? 'locked' : ''}">
-          <div class="task-top">
-            <div>
-              <span class="task-step-tag ${prog.t3 ? 'done' : (!t3Unlocked ? 'lock' : '')}">${prog.t3 ? 'Task 3 Active' : (!t3Unlocked ? 'Locked • Complete Task 2' : 'Task 3 • Unlocked')}</span>
-              <div class="task-title">${theme.negTitle}</div>
+          <div class="task-card ${!t2Unlocked ? 'locked' : ''}" style="margin-bottom:12px;">
+            <div class="task-top">
+              <div>
+                <span class="task-step-tag ${prog.t2 ? 'done' : (!t2Unlocked ? 'lock' : '')}">${prog.t2 ? 'Task 2 Completed' : (!t2Unlocked ? 'Locked - Complete Task 1' : 'Task 2 - Unlocked')}</span>
+                <div class="task-title">${theme.clickTitle}</div>
+              </div>
+              <span class="task-reward">+100.00 Birr</span>
             </div>
-            <span class="task-reward" style="background:#fef2f2;color:#dc2626;">Negative Spin + 2x</span>
+            <div class="task-desc">Click to verify &amp; spin the wheel. Unlocks only after completing Task 1.</div>
+            ${task2BodyHtml}
           </div>
-          <div class="task-desc">Complete Grab &amp; trigger the Negative Spin Special Reward (deposit same amount to multiply). Unlocks after Task 2.</div>
-          ${task3BodyHtml}
+
+          <div class="task-card ${!t3Unlocked ? 'locked' : ''}">
+            <div class="task-top">
+              <div>
+                <span class="task-step-tag ${prog.t3 ? 'done' : (!t3Unlocked ? 'lock' : '')}">${prog.t3 ? 'Task 3 Active' : (!t3Unlocked ? 'Locked - Complete Task 2' : 'Task 3 - Unlocked')}</span>
+                <div class="task-title">${theme.negTitle}</div>
+              </div>
+              <span class="task-reward" style="background:#fef2f2;color:#dc2626;">Negative Spin + 2x</span>
+            </div>
+            <div class="task-desc">Complete Grab &amp; trigger the Negative Spin Special Reward (deposit same amount to multiply). Unlocks after Task 2.</div>
+            ${task3BodyHtml}
+          </div>
         </div>
       `;
+
+      container.innerHTML = lockNoticeHtml + tasksCardsHtml;
+      bindFormDraftListeners();
     }
 
     function renderCustomAdminTasks() {
@@ -683,9 +800,9 @@
       `).join('');
     }
 
-    function renderAllTaskUI() {
+    function renderAllTaskUI(forceRebuild = false) {
       renderDayStrip();
-      renderSelectedDayTasks();
+      renderSelectedDayTasks(forceRebuild);
       renderCustomAdminTasks();
     }
 
@@ -694,13 +811,13 @@
       selectedDay = Number(initCfg.taskControls.activeDay);
     }
 
-    renderAllTaskUI();
+    renderAllTaskUI(true);
     if (window.AppBridge && typeof window.AppBridge.pullNow === 'function') {
-      window.AppBridge.pullNow().then(renderAllTaskUI);
+      window.AppBridge.pullNow().then(() => renderAllTaskUI(false));
     }
-    window.addEventListener('storage', renderAllTaskUI);
-    setInterval(renderAllTaskUI, 1500);
-  </script>
+    window.addEventListener('storage', () => renderAllTaskUI(false));
+    setInterval(() => renderAllTaskUI(false), 2000);
+  </script>  </script>
   <script src="i18n.js"></script>
 </body>
 </html>
