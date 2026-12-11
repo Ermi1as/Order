@@ -551,6 +551,29 @@
     }
   };
 
+
+  // Automatic Phone / Tablet / PC Detection & Flexible Viewport Sizing
+  function detectDeviceAndAdapt() {
+    const ua = navigator.userAgent || '';
+    const w = window.innerWidth;
+    const isMobileUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const isTabletUA = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (isMobileUA && w >= 600);
+
+    let deviceType = 'pc';
+    if (w < 600 || (isMobileUA && !isTabletUA && w < 768)) {
+      deviceType = 'phone';
+    } else if (w < 1024 || isTabletUA) {
+      deviceType = 'tablet';
+    }
+
+    document.documentElement.setAttribute('data-device', deviceType);
+    document.documentElement.classList.remove('device-phone', 'device-tablet', 'device-pc');
+    document.documentElement.classList.add('device-' + deviceType);
+  }
+
+  window.addEventListener('resize', detectDeviceAndAdapt);
+  detectDeviceAndAdapt();
+
   function getSavedLang() {
     return localStorage.getItem('appLanguage') || 'en';
   }
@@ -587,6 +610,59 @@
     // Inject clean larger font scaling & language switcher modal styles
     const style = document.createElement('style');
     style.textContent = `
+
+      /* Flexible Adaptive Layout for Phone, Tablet, and Desktop PC */
+      html.device-phone .screen,
+      html.device-phone .bottom-nav {
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      html.device-phone .fab-support {
+        right: 16px !important;
+      }
+
+      html.device-tablet .screen,
+      html.device-tablet .app-shell,
+      html.device-tablet .bottom-nav {
+        max-width: 720px !important;
+        width: 100% !important;
+      }
+      html.device-tablet .fab-support {
+        right: calc(50% - 340px) !important;
+      }
+
+      html.device-pc body {
+        padding: 0 16px;
+      }
+      html.device-pc .screen,
+      html.device-pc .app-shell {
+        max-width: 960px !important;
+        width: 100% !important;
+        box-shadow: 0 0 28px rgba(15, 23, 42, 0.08);
+      }
+      html.device-pc .bottom-nav {
+        max-width: 960px !important;
+        width: 100% !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        height: 64px !important;
+      }
+      html.device-pc .fab-support {
+        right: calc(50% - 455px) !important;
+      }
+      html.device-pc .hero-banner {
+        height: 240px !important;
+      }
+      html.device-pc .kpi-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+      html.device-pc .service-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+      html.device-pc .preset-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+
       /* Increased base font sizes for better mobile readability */
       body { font-size: 16px !important; }
       .topbar { font-size: 18px !important; height: 48px !important; }

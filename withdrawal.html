@@ -355,6 +355,10 @@
         <label class="bank-label" for="accountNum">Account number</label>
         <input type="text" id="accountNum" class="bank-input" placeholder="Enter account number">
       </div>
+      <div class="bank-row">
+        <label class="bank-label" for="withdrawPassInput">Withdrawal password</label>
+        <input type="password" id="withdrawPassInput" name="wd_pin_once" class="bank-input" maxlength="6" inputmode="numeric" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Enter 6-digit password">
+      </div>
     </section>
 
     <div class="tips-box">
@@ -441,6 +445,20 @@
       balEl.textContent = getBalance().toFixed(2);
     }
     refreshBalance();
+
+    const wdPassEl = document.getElementById('withdrawPassInput');
+    function resetWithdrawalPassword() {
+      if (wdPassEl) {
+        wdPassEl.value = '';
+        wdPassEl.setAttribute('readonly', 'readonly');
+      }
+    }
+    resetWithdrawalPassword();
+    window.addEventListener('pageshow', resetWithdrawalPassword);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resetWithdrawalPassword();
+    });
+
 
     // Load saved bank details if previously entered
     const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
@@ -530,8 +548,14 @@
         showToast('Please enter a valid withdrawal amount');
         return;
       }
+      const wdPass = wdPassEl ? wdPassEl.value.trim() : '';
       if (!bankName || !ownerName || !accountNum) {
         showToast('Please fill in bank name, owner name, and account number');
+        return;
+      }
+      if (!/^\d{6}$/.test(wdPass)) {
+        showToast('Enter your 6-digit withdrawal password');
+        resetWithdrawalPassword();
         return;
       }
 
@@ -554,15 +578,44 @@
       localStorage.setItem('withdrawalRequests', JSON.stringify(wdReqs));
 
       refreshBalance();
+
+    const wdPassEl = document.getElementById('withdrawPassInput');
+    function resetWithdrawalPassword() {
+      if (wdPassEl) {
+        wdPassEl.value = '';
+        wdPassEl.setAttribute('readonly', 'readonly');
+      }
+    }
+    resetWithdrawalPassword();
+    window.addEventListener('pageshow', resetWithdrawalPassword);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resetWithdrawalPassword();
+    });
+
       renderWithdrawalRecords();
       amountInput.value = '';
       actualEl.textContent = '0.00';
+      resetWithdrawalPassword();
       showToast('Withdrawal submitted — At processing');
     });
 
     renderWithdrawalRecords();
     window.addEventListener('storage', () => {
       refreshBalance();
+
+    const wdPassEl = document.getElementById('withdrawPassInput');
+    function resetWithdrawalPassword() {
+      if (wdPassEl) {
+        wdPassEl.value = '';
+        wdPassEl.setAttribute('readonly', 'readonly');
+      }
+    }
+    resetWithdrawalPassword();
+    window.addEventListener('pageshow', resetWithdrawalPassword);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resetWithdrawalPassword();
+    });
+
       renderWithdrawalRecords();
     });
   </script>

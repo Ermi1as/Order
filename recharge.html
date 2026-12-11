@@ -552,7 +552,7 @@
         </div>
 
         <div class="section-heading">Choose deposit category</div>
-        <div class="method-list">
+        <div class="method-list" id="primaryMethodList">
           <label class="method-row" data-method="Bank Deposit">
             <div class="method-left">
               <span class="method-icon">
@@ -805,6 +805,21 @@
       bannerBalance.textContent = bal.toFixed(2);
     }
     refreshBalance();
+
+    function applyDepositCategoryVisibility() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const enabledCats = cfg.enabledDepositCategories || {
+        "Bank Deposit": true,
+        "USDT Deposit": true,
+        "Agent Deposit": true
+      };
+      methodRows.forEach(row => {
+        const m = row.dataset.method;
+        row.style.display = enabledCats[m] === false ? 'none' : 'flex';
+      });
+    }
+    applyDepositCategoryVisibility();
+
 
     function setStep(stepNum) {
       currentStep = stepNum;
@@ -1126,6 +1141,22 @@
     // Live sync if Admin approves/rejects while user is on Step 3
     window.addEventListener('storage', () => {
       refreshBalance();
+      applyDepositCategoryVisibility();
+
+    function applyDepositCategoryVisibility() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const enabledCats = cfg.enabledDepositCategories || {
+        "Bank Deposit": true,
+        "USDT Deposit": true,
+        "Agent Deposit": true
+      };
+      methodRows.forEach(row => {
+        const m = row.dataset.method;
+        row.style.display = enabledCats[m] === false ? 'none' : 'flex';
+      });
+    }
+    applyDepositCategoryVisibility();
+
       if (currentStep === 3 && activeOrderId) {
         const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
         const found = reqs.find(r => r.id === activeOrderId);

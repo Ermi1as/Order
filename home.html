@@ -385,7 +385,6 @@
     <!-- Banner Image Carousel -->
     <section class="banner-wrap">
       <div class="hero-banner" id="heroBanner">
-        <span class="banner-counter" id="bannerCounter">1 / 3</span>
         <div class="banner-track" id="bannerTrack"></div>
         <div class="banner-dots" id="bannerDots"></div>
       </div>
@@ -629,8 +628,7 @@
 
       const track = document.getElementById('bannerTrack');
       const dotsWrap = document.getElementById('bannerDots');
-      const counter = document.getElementById('bannerCounter');
-      const bannerBox = document.getElementById('heroBanner');
+            const bannerBox = document.getElementById('heroBanner');
 
       let slides = [];
       let currentIdx = 0;
@@ -646,7 +644,6 @@
 
       function updateIndicators(idx) {
         currentIdx = idx;
-        counter.textContent = `${idx + 1} / ${slides.length}`;
         dotsWrap.querySelectorAll('.dot').forEach((d, i) => {
           d.classList.toggle('active', i === idx);
         });
