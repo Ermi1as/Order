@@ -136,7 +136,9 @@
     border-radius: 8px;
     padding: 12px 10px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+    padding-left: 4px;
+    padding-right: 4px;
     text-align: center;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   }
@@ -148,7 +150,7 @@
     gap: 6px;
     text-decoration: none;
     color: #111827;
-    font-size: 13px;
+    font-size: 12px;
     cursor: pointer;
     background: none;
     border: 0;
@@ -367,7 +369,7 @@
     color: #fff;
     padding: 7px 14px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12px;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
@@ -442,6 +444,21 @@
         </div>
         <span>Lucky Spin</span>
       </a>
+
+      <a href="invite-task.html" class="quick-item">
+        <div class="quick-icon">
+          <!-- Task Checklist Icon -->
+          <svg width="32" height="28" viewBox="0 0 32 28" fill="none">
+            <rect x="6" y="3" width="20" height="22" rx="3" fill="#3b82f6"/>
+            <rect x="11" y="1.5" width="10" height="3.5" rx="1.5" fill="#93c5fd"/>
+            <path d="M10.5 11.5L13 14L17.5 9.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 18.5L13 21L17.5 16.5" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="19.5" y1="12" x2="22.5" y2="12" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="19.5" y1="19" x2="22.5" y2="19" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span>Task</span>
+      </a>
     </section>
 
     <!-- White Announcement Strip -->
@@ -458,13 +475,7 @@
         <div class="balance-title" style="margin-bottom:0;">Balance</div>
         <span data-sync-badge style="font-size:11px;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px;font-weight:bold;">Synced</span>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;position:relative;z-index:2;">
-        <div class="balance-main" id="homeBalance" style="margin-bottom:0;">0.00</div>
-        <a href="invite-task.html" id="balanceSideTaskBtn" style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 11px;text-decoration:none;color:#0f172a;font-family:'Times New Roman',Times,serif;font-weight:normal;font-size:15px;box-shadow:0 1px 4px rgba(15,23,42,0.06);">
-          <span style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;flex-shrink:0;"></span>
-          <span id="balanceSideTaskText">Tasks &bull; 200/day &rsaquo;</span>
-        </a>
-      </div>
+      <div class="balance-main" id="homeBalance">0.00</div>
 
       <div class="balance-subgrid">
         <div class="sub-stat">

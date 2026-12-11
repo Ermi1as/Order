@@ -667,7 +667,7 @@
       body { font-size: 18px !important; }
       .topbar { font-size: 20px !important; height: 52px !important; }
       .nav-item, .nav-btn { font-size: 14px !important; }
-      .quick-item { font-size: 16px !important; }
+      .quick-item { font-size: 13px !important; }
       .balance-title, .balance-label, .amount-title, .bank-label, .section-heading, .service-item, .field-label, .honor-title, .card-title { font-size: 17px !important; }
       .bank-input, .bank-select, .field-input, .field-textarea, .chat-input { font-size: 17px !important; }
       .balance-main, .balance-amount, .balance-hero-val, .kpi-val { font-size: 30px !important; }
@@ -857,4 +857,18 @@
     injectLanguageWidget();
     translateTextNodes(getSavedLang());
   });
+
+  // Global Previous-Page Back Button: returns to the exact previous page visited
+  document.addEventListener('click', function (e) {
+    const backLink = e.target.closest('.back-btn');
+    if (!backLink) return;
+    try {
+      const ref = document.referrer || '';
+      const sameOrigin = ref && new URL(ref).origin === window.location.origin && ref !== window.location.href;
+      if (sameOrigin || window.history.length > 1) {
+        e.preventDefault();
+        window.history.back();
+      }
+    } catch (err) {}
+  }, true);
 })();
