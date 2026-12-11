@@ -314,7 +314,7 @@
   };
 
   async function pullAllFromBridge() {
-    if (!BRIDGE_URL || !BRIDGE_KEY) return false;
+    if (window.__pauseCloudPull || !BRIDGE_URL || !BRIDGE_KEY) return false;
     try {
       const res = await fetch(`${BRIDGE_URL}/rest/v1/app_kv_store?select=store_key,store_value,updated_at`, {
         method: 'GET',
