@@ -68,7 +68,7 @@
       "Name of owner": "የባለቤቱ ስም",
       "Account number": "የሂሳብ ቁጥር",
       "Withdrawal Record": "የገንዘብ ማውጣት ታሪክ",
-      "At processing": "በሂደት ላይ",
+      "Processing": "በሂደት ላይ",
       "Bank Deposit": "በባንክ ማስገባት",
       "USDT Deposit": "በUSDT ማስገባት",
       "Agent Deposit": "በወኪል ማስገባት",
@@ -135,7 +135,7 @@
       "Name of owner": "Maqaa Abbaa Herregaa",
       "Account number": "Lakkoofsa Herregaa",
       "Withdrawal Record": "Galmee Baasii",
-      "At processing": "Adeemsa irra jira",
+      "Processing": "Adeemsa irra jira",
       "Bank Deposit": "Kuusaa Baankii",
       "USDT Deposit": "Kuusaa USDT",
       "Agent Deposit": "Kuusaa Bakka Bu'aa",
@@ -187,7 +187,7 @@
       "Sign Out": "ውጻእ",
       "Confirm": "ኣረጋግጽ",
       "Confirm Withdrawal": "ምውጻእ ገንዘብ ኣረጋግጽ",
-      "At processing": "ኣብ መስርሕ",
+      "Processing": "ኣብ መስርሕ",
       "Bank Deposit": "ብባንክ ምእታው",
       "USDT Deposit": "ብUSDT ምእታው",
       "Agent Deposit": "ብወኪል ምእታው",
@@ -226,7 +226,7 @@
       "Sign Out": "Ka Bax",
       "Confirm": "Xaqiiji",
       "Confirm Withdrawal": "Xaqiiji Lacag Bixinta",
-      "At processing": "Waa la farsamaynayaa",
+      "Processing": "Waa la farsamaynayaa",
       "Bank Deposit": "Dhigaalka Bangiga",
       "USDT Deposit": "Dhigaalka USDT",
       "Agent Deposit": "Dhigaalka Wakiilka",
@@ -246,7 +246,7 @@
       "Message": "Kiitaa",
       "Confirm": "Mintta",
       "Confirm Withdrawal": "Kessiyoogaa Mintta",
-      "At processing": "Oosuwan de'ees",
+      "Processing": "Oosuwan de'ees",
       "Language": "Qaalaa"
     },
     sid: {
@@ -261,7 +261,7 @@
       "Message": "Sokka",
       "Confirm": "Buuxisi",
       "Confirm Withdrawal": "Fushsha Buuxisi",
-      "At processing": "Loosu aana no",
+      "Processing": "Loosu aana no",
       "Language": "Afoo"
     },
     aa: {
@@ -274,7 +274,7 @@
       "Message": "Farmo",
       "Confirm": "Diggoysa",
       "Confirm Withdrawal": "Ayyuqa Diggoysa",
-      "At processing": "Taamal geytima",
+      "Processing": "Taamal geytima",
       "Language": "Afa"
     },
     zh: {
@@ -301,7 +301,7 @@
       "Sign Out": "退出登录",
       "Confirm": "确认",
       "Confirm Withdrawal": "确认提现",
-      "At processing": "处理中",
+      "Processing": "处理中",
       "Bank Deposit": "银行存款",
       "USDT Deposit": "USDT 充值",
       "Agent Deposit": "代理充值",
@@ -330,7 +330,7 @@
       "Sign Out": "Cerrar Sesión",
       "Confirm": "Confirmar",
       "Confirm Withdrawal": "Confirmar Retiro",
-      "At processing": "En proceso",
+      "Processing": "En proceso",
       "Bank Deposit": "Depósito Bancario",
       "USDT Deposit": "Depósito USDT",
       "Agent Deposit": "Depósito por Agente",
@@ -359,7 +359,7 @@
       "Sign Out": "تسجيل الخروج",
       "Confirm": "تأكيد",
       "Confirm Withdrawal": "تأكيد السحب",
-      "At processing": "قيد المعالجة",
+      "Processing": "قيد المعالجة",
       "Bank Deposit": "إيداع بنكي",
       "USDT Deposit": "إيداع USDT",
       "Agent Deposit": "إيداع عبر وكيل",
@@ -383,7 +383,7 @@
       "Message": "संदेश",
       "Confirm": "पुष्टि करें",
       "Confirm Withdrawal": "निकासी की पुष्टि करें",
-      "At processing": "प्रक्रिया में",
+      "Processing": "प्रक्रिया में",
       "Bank Deposit": "बैंक जमा",
       "USDT Deposit": "USDT जमा",
       "Agent Deposit": "एजेंट जमा",
@@ -408,7 +408,7 @@
       "Sign Out": "Déconnexion",
       "Confirm": "Confirmer",
       "Confirm Withdrawal": "Confirmer le Retrait",
-      "At processing": "En traitement",
+      "Processing": "En traitement",
       "Bank Deposit": "Dépôt Bancaire",
       "USDT Deposit": "Dépôt USDT",
       "Agent Deposit": "Dépôt Agent",
@@ -427,7 +427,7 @@
       "Bill": "Conta",
       "Confirm": "Confirmar",
       "Confirm Withdrawal": "Confirmar Saque",
-      "At processing": "Em processamento",
+      "Processing": "Em processamento",
       "Language": "Idioma"
     },
     ru: {
@@ -443,7 +443,7 @@
       "Bill": "Счет",
       "Confirm": "Подтвердить",
       "Confirm Withdrawal": "Подтвердить вывод",
-      "At processing": "В обработке",
+      "Processing": "В обработке",
       "Language": "Язык"
     },
     bn: {
@@ -455,7 +455,7 @@
       "Balance": "ব্যালেন্স",
       "Confirm": "নিশ্চিত করুন",
       "Confirm Withdrawal": "উত্তোলন নিশ্চিত করুন",
-      "At processing": "প্রক্রিয়াধীন",
+      "Processing": "প্রক্রিয়াধীন",
       "Language": "ভাষা"
     },
     ja: {
@@ -468,7 +468,7 @@
       "Balance": "残高",
       "Confirm": "確認",
       "Confirm Withdrawal": "出金を確認",
-      "At processing": "処理中",
+      "Processing": "処理中",
       "Language": "言語"
     },
     de: {
@@ -481,7 +481,7 @@
       "Balance": "Guthaben",
       "Confirm": "Bestätigen",
       "Confirm Withdrawal": "Auszahlung bestätigen",
-      "At processing": "In Bearbeitung",
+      "Processing": "In Bearbeitung",
       "Language": "Sprache"
     },
     ko: {
@@ -494,7 +494,7 @@
       "Balance": "잔액",
       "Confirm": "확인",
       "Confirm Withdrawal": "출금 확인",
-      "At processing": "처리 중",
+      "Processing": "처리 중",
       "Language": "언어"
     },
     tr: {
@@ -507,7 +507,7 @@
       "Balance": "Bakiye",
       "Confirm": "Onayla",
       "Confirm Withdrawal": "Çekimi Onayla",
-      "At processing": "İşleniyor",
+      "Processing": "İşleniyor",
       "Language": "Dil"
     },
     vi: {
@@ -520,7 +520,7 @@
       "Balance": "Số dư",
       "Confirm": "Xác nhận",
       "Confirm Withdrawal": "Xác nhận rút tiền",
-      "At processing": "Đang xử lý",
+      "Processing": "Đang xử lý",
       "Language": "Ngôn ngữ"
     },
     it: {
@@ -533,7 +533,7 @@
       "Balance": "Saldo",
       "Confirm": "Conferma",
       "Confirm Withdrawal": "Conferma Prelievo",
-      "At processing": "In elaborazione",
+      "Processing": "In elaborazione",
       "Language": "Lingua"
     },
     sw: {
@@ -546,7 +546,7 @@
       "Balance": "Salio",
       "Confirm": "Thibitisha",
       "Confirm Withdrawal": "Thibitisha Utoaji",
-      "At processing": "Inashughulikiwa",
+      "Processing": "Inashughulikiwa",
       "Language": "Lugha"
     }
   };
@@ -663,15 +663,16 @@
         grid-template-columns: repeat(3, 1fr) !important;
       }
 
-      /* Increased base font sizes for better mobile readability */
-      body { font-size: 16px !important; }
-      .topbar { font-size: 18px !important; height: 48px !important; }
-      .nav-item { font-size: 12px !important; }
-      .quick-item { font-size: 14px !important; }
-      .balance-title, .balance-label, .amount-title, .bank-label, .section-heading { font-size: 15px !important; }
-      .balance-main, .balance-amount, .balance-hero-val { font-size: 25px !important; }
-      .confirm-btn, .btn-auto-grab, .btn-stop-grab, .save-btn { font-size: 16px !important; height: 46px !important; }
-      .sub-stat, .sub-val, .honor-row, .tip-box, .tips-box { font-size: 13px !important; }
+      /* Increased base font sizes for clear readability across phone and PC */
+      body { font-size: 17px !important; }
+      .topbar { font-size: 19px !important; height: 50px !important; }
+      .nav-item { font-size: 13px !important; }
+      .quick-item { font-size: 15px !important; }
+      .balance-title, .balance-label, .amount-title, .bank-label, .section-heading, .service-item, .field-label { font-size: 16px !important; }
+      .bank-input, .bank-select, .field-input, .chat-input { font-size: 16px !important; }
+      .balance-main, .balance-amount, .balance-hero-val { font-size: 27px !important; }
+      .confirm-btn, .btn-auto-grab, .btn-stop-grab, .save-btn { font-size: 17px !important; height: 48px !important; }
+      .sub-stat, .sub-val, .honor-row, .tip-box, .tips-box, .wd-rec-row, .record-row, .item-meta { font-size: 14px !important; }
 
       .lang-pill-btn {
         position: absolute;

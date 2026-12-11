@@ -110,7 +110,7 @@
     cursor: pointer;
   }
 
-  /* Bank Info White Box */
+  /* Simplified 2-Field White Card: Payment Method & Account Number Only */
   .bank-card {
     background: #ffffff;
     margin-top: 6px;
@@ -118,7 +118,7 @@
   }
 
   .bank-row {
-    padding: 14px 0;
+    padding: 15px 0;
     border-bottom: 1px solid #f1f5f9;
     display: flex;
     align-items: center;
@@ -136,7 +136,7 @@
     white-space: nowrap;
   }
 
-  .bank-input {
+  .bank-input, .bank-select {
     flex: 1;
     border: 0;
     outline: 0;
@@ -170,8 +170,6 @@
     background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     color: #fff;
     font: bold 15px "Times New Roman", Times, serif;
-    letter-spacing: 0.5px;
-    
     cursor: pointer;
   }
   .confirm-btn:active {
@@ -342,29 +340,22 @@
       </div>
     </section>
 
+    <!-- Only Payment Method and Account Number -->
     <section class="bank-card">
       <div class="bank-row">
-        <label class="bank-label" for="bankName">Name of the bank</label>
-        <input type="text" id="bankName" class="bank-input" placeholder="Enter bank name">
-      </div>
-      <div class="bank-row">
-        <label class="bank-label" for="ownerName">Name of owner</label>
-        <input type="text" id="ownerName" class="bank-input" placeholder="Enter account holder">
+        <label class="bank-label" for="wdPaymentMethod">Payment method</label>
+        <select id="wdPaymentMethod" class="bank-select"></select>
       </div>
       <div class="bank-row">
         <label class="bank-label" for="accountNum">Account number</label>
         <input type="text" id="accountNum" class="bank-input" placeholder="Enter account number">
       </div>
-      <div class="bank-row">
-        <label class="bank-label" for="withdrawPassInput">Withdrawal password</label>
-        <input type="password" id="withdrawPassInput" name="wd_pin_once" class="bank-input" maxlength="6" inputmode="numeric" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Enter 6-digit password">
-      </div>
     </section>
 
     <div class="tips-box">
       Tips:<br>
-      1. Please fill in the bank account information accurately, we will not be responsible for the task due to your information errors caused by the loss of funds;<br>
-      2. 24 o'clock before the next day, the specific arrival time is subject to the bank
+      1. Please fill in the payment method and account number accurately, we will not be responsible for the task due to your information errors caused by the loss of funds;<br>
+      2. 24 o'clock before the next day, the specific arrival time is subject to the payment channel
     </div>
 
     <div class="confirm-wrap">
@@ -436,6 +427,24 @@
     const balEl = document.getElementById('currentBalanceVal');
     const amountInput = document.getElementById('wdAmountInput');
     const actualEl = document.getElementById('actualAmountVal');
+    const methodSelect = document.getElementById('wdPaymentMethod');
+
+    function populatePaymentMethods() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const enabledCats = cfg.enabledDepositCategories || {
+        "Bank Deposit": true,
+        "USDT Deposit": true,
+        "Agent Deposit": true
+      };
+      const allDepositMethods = ["Bank Deposit", "USDT Deposit", "Agent Deposit"];
+      const activeMethods = allDepositMethods.filter(m => enabledCats[m] !== false);
+      const finalMethods = activeMethods.length > 0 ? activeMethods : allDepositMethods;
+
+      const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
+      methodSelect.innerHTML = finalMethods.map(m =>
+        `<option value="${m}" ${savedBank.paymentMethod === m ? 'selected' : ''}>${m}</option>`
+      ).join('');
+    }
 
     function getBalance() {
       return parseFloat(localStorage.getItem('userBalance') || '0');
@@ -444,26 +453,11 @@
     function refreshBalance() {
       balEl.textContent = getBalance().toFixed(2);
     }
+
+    populatePaymentMethods();
     refreshBalance();
 
-    const wdPassEl = document.getElementById('withdrawPassInput');
-    function resetWithdrawalPassword() {
-      if (wdPassEl) {
-        wdPassEl.value = '';
-        wdPassEl.setAttribute('readonly', 'readonly');
-      }
-    }
-    resetWithdrawalPassword();
-    window.addEventListener('pageshow', resetWithdrawalPassword);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') resetWithdrawalPassword();
-    });
-
-
-    // Load saved bank details if previously entered
     const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
-    if (savedBank.bankName) document.getElementById('bankName').value = savedBank.bankName;
-    if (savedBank.ownerName) document.getElementById('ownerName').value = savedBank.ownerName;
     if (savedBank.accountNum) document.getElementById('accountNum').value = savedBank.accountNum;
 
     amountInput.addEventListener('input', () => {
@@ -495,8 +489,7 @@
       }
 
       listEl.innerHTML = myReqs.map(item => {
-        // Never show "pending" on user side — display "At processing" while awaiting admin review
-        let statusLabel = 'At processing';
+        let statusLabel = 'Processing';
         let badgeClass = 'st-processing';
         if (item.status === 'approved') {
           statusLabel = 'Completed';
@@ -517,12 +510,8 @@
               <strong style="color:#0f172a;">${Number(item.amount).toFixed(2)}</strong>
             </div>
             <div class="wd-rec-row">
-              <span>Bank:</span>
-              <span>${item.bankName || '-'}</span>
-            </div>
-            <div class="wd-rec-row">
-              <span>Account Holder:</span>
-              <span>${item.ownerName || '-'}</span>
+              <span>Payment Method:</span>
+              <span>${item.paymentMethod || item.bankName || '-'}</span>
             </div>
             <div class="wd-rec-row">
               <span>Account Number:</span>
@@ -540,28 +529,21 @@
     document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
       let balance = getBalance();
       const amt = parseFloat(amountInput.value);
-      const bankName = document.getElementById('bankName').value.trim();
-      const ownerName = document.getElementById('ownerName').value.trim();
+      const paymentMethod = methodSelect.value;
       const accountNum = document.getElementById('accountNum').value.trim();
 
       if (!(amt > 0) || amt > balance) {
         showToast('Please enter a valid withdrawal amount');
         return;
       }
-      const wdPass = wdPassEl ? wdPassEl.value.trim() : '';
-      if (!bankName || !ownerName || !accountNum) {
-        showToast('Please fill in bank name, owner name, and account number');
-        return;
-      }
-      if (!/^\d{6}$/.test(wdPass)) {
-        showToast('Enter your 6-digit withdrawal password');
-        resetWithdrawalPassword();
+      if (!paymentMethod || !accountNum) {
+        showToast('Please select payment method and enter account number');
         return;
       }
 
       balance = +(balance - amt).toFixed(2);
       localStorage.setItem('userBalance', balance.toFixed(2));
-      localStorage.setItem('userBankInfo', JSON.stringify({ bankName, ownerName, accountNum }));
+      localStorage.setItem('userBankInfo', JSON.stringify({ paymentMethod, accountNum }));
 
       const currentPhone = localStorage.getItem('userPhone') || '63636536363';
       const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
@@ -569,55 +551,29 @@
         id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
         phone: currentPhone,
         amount: amt,
-        bankName,
-        ownerName,
+        paymentMethod,
         accountNum,
-        status: 'pending', // Admin sees pending; user sees "At processing"
+        status: 'pending',
         time: new Date().toLocaleString()
       });
       localStorage.setItem('withdrawalRequests', JSON.stringify(wdReqs));
 
       refreshBalance();
-
-    const wdPassEl = document.getElementById('withdrawPassInput');
-    function resetWithdrawalPassword() {
-      if (wdPassEl) {
-        wdPassEl.value = '';
-        wdPassEl.setAttribute('readonly', 'readonly');
-      }
-    }
-    resetWithdrawalPassword();
-    window.addEventListener('pageshow', resetWithdrawalPassword);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') resetWithdrawalPassword();
-    });
-
       renderWithdrawalRecords();
       amountInput.value = '';
       actualEl.textContent = '0.00';
-      resetWithdrawalPassword();
-      showToast('Withdrawal submitted — At processing');
     });
 
     renderWithdrawalRecords();
     window.addEventListener('storage', () => {
+      populatePaymentMethods();
       refreshBalance();
-
-    const wdPassEl = document.getElementById('withdrawPassInput');
-    function resetWithdrawalPassword() {
-      if (wdPassEl) {
-        wdPassEl.value = '';
-        wdPassEl.setAttribute('readonly', 'readonly');
-      }
-    }
-    resetWithdrawalPassword();
-    window.addEventListener('pageshow', resetWithdrawalPassword);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') resetWithdrawalPassword();
-    });
-
       renderWithdrawalRecords();
     });
+    setInterval(() => {
+      refreshBalance();
+      renderWithdrawalRecords();
+    }, 1500);
   </script>
   <script src="i18n.js"></script>
 </body>
