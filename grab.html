@@ -142,19 +142,36 @@
     align-items: center;
   }
 
-  .ticker-lines {
+  .ticker-viewport {
     flex: 1;
+    height: 36px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ticker-lines {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     font-size: 11px;
     color: #475569;
+    animation: tickerScroll 14s linear infinite;
+  }
+
+  .ticker-strip:hover .ticker-lines {
+    animation-play-state: paused;
+  }
+
+  @keyframes tickerScroll {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
   }
 
   .ticker-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    height: 18px;
+    flex-shrink: 0;
   }
 
   .ticker-comm {
@@ -399,16 +416,88 @@
           <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
         </svg>
       </div>
-      <div class="ticker-lines" id="tickerLines">
-        <div class="ticker-row">
-          <span>736***947</span>
-          <span class="ticker-comm">Commission 4481.00</span>
-          <span>2026-12-11 19:02:29</span>
-        </div>
-        <div class="ticker-row">
-          <span>774***822</span>
-          <span class="ticker-comm">Commission 3275.00</span>
-          <span>2026-12-11 19:02:46</span>
+      <div class="ticker-viewport">
+        <div class="ticker-lines" id="tickerLines">
+          <div class="ticker-row">
+            <span>736***947</span>
+            <span class="ticker-comm">Commission 4481.00</span>
+            <span>2026-12-11 19:02:29</span>
+          </div>
+          <div class="ticker-row">
+            <span>774***822</span>
+            <span class="ticker-comm">Commission 3275.00</span>
+            <span>2026-12-11 19:02:46</span>
+          </div>
+          <div class="ticker-row">
+            <span>912***384</span>
+            <span class="ticker-comm">Commission 5120.00</span>
+            <span>2026-12-11 19:03:11</span>
+          </div>
+          <div class="ticker-row">
+            <span>948***615</span>
+            <span class="ticker-comm">Commission 2890.00</span>
+            <span>2026-12-11 19:03:38</span>
+          </div>
+          <div class="ticker-row">
+            <span>905***729</span>
+            <span class="ticker-comm">Commission 6340.00</span>
+            <span>2026-12-11 19:04:05</span>
+          </div>
+          <div class="ticker-row">
+            <span>931***490</span>
+            <span class="ticker-comm">Commission 3915.00</span>
+            <span>2026-12-11 19:04:32</span>
+          </div>
+          <div class="ticker-row">
+            <span>964***853</span>
+            <span class="ticker-comm">Commission 4760.00</span>
+            <span>2026-12-11 19:04:58</span>
+          </div>
+          <div class="ticker-row">
+            <span>977***162</span>
+            <span class="ticker-comm">Commission 5580.00</span>
+            <span>2026-12-11 19:05:24</span>
+          </div>
+          <div class="ticker-row">
+            <span>736***947</span>
+            <span class="ticker-comm">Commission 4481.00</span>
+            <span>2026-12-11 19:02:29</span>
+          </div>
+          <div class="ticker-row">
+            <span>774***822</span>
+            <span class="ticker-comm">Commission 3275.00</span>
+            <span>2026-12-11 19:02:46</span>
+          </div>
+          <div class="ticker-row">
+            <span>912***384</span>
+            <span class="ticker-comm">Commission 5120.00</span>
+            <span>2026-12-11 19:03:11</span>
+          </div>
+          <div class="ticker-row">
+            <span>948***615</span>
+            <span class="ticker-comm">Commission 2890.00</span>
+            <span>2026-12-11 19:03:38</span>
+          </div>
+          <div class="ticker-row">
+            <span>905***729</span>
+            <span class="ticker-comm">Commission 6340.00</span>
+            <span>2026-12-11 19:04:05</span>
+          </div>
+          <div class="ticker-row">
+            <span>931***490</span>
+            <span class="ticker-comm">Commission 3915.00</span>
+            <span>2026-12-11 19:04:32</span>
+          </div>
+          <div class="ticker-row">
+            <span>964***853</span>
+            <span class="ticker-comm">Commission 4760.00</span>
+            <span>2026-12-11 19:04:58</span>
+          </div>
+          <div class="ticker-row">
+            <span>977***162</span>
+            <span class="ticker-comm">Commission 5580.00</span>
+            <span>2026-12-11 19:05:24</span>
+          </div>
         </div>
       </div>
     </section>
