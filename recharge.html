@@ -639,7 +639,7 @@
         <div class="status-hero">
           <div class="status-icon pending" id="stIcon">&#8987;</div>
           <div class="status-heading" id="stHeading">Processing</div>
-          <div class="status-sub" id="stSub">Your deposit proof has been submitted. Balance updates automatically once approved.</div>
+          <div class="status-sub" id="stSub" style="display:none;"></div>
         </div>
 
         <div class="pay-summary-card" id="step3SummaryCard"></div>
@@ -1112,17 +1112,20 @@
         iconEl.className = 'status-icon approved';
         iconEl.innerHTML = '&#10003;';
         headEl.textContent = 'Deposit Approved & Credited';
+        subEl.style.display = 'block';
         subEl.textContent = 'Your funds have been verified and added to your account balance.';
       } else if (req.status === 'rejected') {
         iconEl.className = 'status-icon rejected';
         iconEl.innerHTML = '&times;';
         headEl.textContent = 'Deposit Rejected';
+        subEl.style.display = 'block';
         subEl.textContent = 'Verification failed. Please check your transaction reference or contact support.';
       } else {
         iconEl.className = 'status-icon pending';
         iconEl.innerHTML = '&#8987;';
         headEl.textContent = 'Processing';
-        subEl.textContent = 'Your deposit proof has been submitted. Balance updates automatically once approved.';
+        subEl.textContent = '';
+        subEl.style.display = 'none';
       }
 
       document.getElementById('step3SummaryCard').innerHTML = `
