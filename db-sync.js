@@ -1,10 +1,15 @@
-// Cross-App Sync Bridge (Connects User App & Admin App across different devices & browsers)
+/**
+ * db-sync.js — Cross-App Real-Time Synchronization Bridge
+ * Synchronizes User App and Admin Control Panel across phones, tablets, and PCs.
+ */
 (function () {
+  'use strict';
+
   const BRIDGE_URL = 'https://cuxdregshburudugfpuo.supabase.co';
   const BRIDGE_KEY = 'sb_publishable_5Tl3jUNXXSpccKdqnKlH7g_9igNDGbj';
-  const CHANNEL_NAME = 'user_admin_sync_bridge_v1';
+  const CHANNEL_NAME = 'order_platform_bridge_v2';
 
-  const SYNCED_KEYS = [
+  const GLOBAL_SYNC_KEYS = [
     'appConfig',
     'registeredUsers',
     'rechargeRequests',
@@ -22,13 +27,14 @@
       key.startsWith('userSpins_') ||
       key.startsWith('claimedTasks_') ||
       key.startsWith('userBalance_') ||
+      key.startsWith('userBalanceTs_') ||
       key.startsWith('userBankInfo_') ||
       key.startsWith('creditedRecharges_')
     );
   }
 
   function shouldSyncKey(key) {
-    return SYNCED_KEYS.includes(key) || isUserScopedKey(key);
+    return GLOBAL_SYNC_KEYS.includes(key) || isUserScopedKey(key);
   }
 
   const origSetItem = Storage.prototype.setItem;
@@ -36,6 +42,7 @@
   let isApplyingRemote = false;
   let syncStatus = 'Synced';
 
+  // Instant same-browser cross-tab channel
   let bc = null;
   try {
     if ('BroadcastChannel' in window) {
@@ -59,9 +66,9 @@
   } catch (e) {}
 
   function authHeaders() {
-    const h = { 'apikey': BRIDGE_KEY };
+    const h = { apikey: BRIDGE_KEY };
     if (BRIDGE_KEY.startsWith('eyJ')) {
-      h['Authorization'] = 'Bearer ' + BRIDGE_KEY;
+      h.Authorization = 'Bearer ' + BRIDGE_KEY;
     }
     return h;
   }
@@ -70,7 +77,7 @@
     return {
       ...authHeaders(),
       'Content-Type': 'application/json',
-      'Prefer': 'resolution=merge-duplicates,return=minimal'
+      Prefer: 'resolution=merge-duplicates,return=minimal'
     };
   }
 
@@ -85,11 +92,14 @@
     return String(ph || '').trim();
   }
 
-  // Reconciles active customer's balance across devices whenever Admin approves a recharge or updates balance
+  /**
+   * Reconciles active customer balance & suspension status deterministically
+   * using timestamped per-user balance records so refresh never overwrites newer balances.
+   */
   function reconcileActiveUserSession() {
     const activePhone = normalizePhone(localStorage.getItem('userPhone'));
     if (!activePhone) return false;
-    let balanceUpdated = false;
+    let changed = false;
 
     try {
       const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
@@ -103,19 +113,24 @@
         return false;
       }
 
-      const dedicatedBalRaw = localStorage.getItem(`userBalance_${activePhone}`);
-      const dedicatedBal = dedicatedBalRaw !== null ? parseFloat(dedicatedBalRaw) : NaN;
-      const userObjBal = (u && typeof u.balance === 'number') ? u.balance : NaN;
       const curLocalBal = parseFloat(localStorage.getItem('userBalance') || '0');
+      const localTs = parseInt(localStorage.getItem(`userBalanceTs_${activePhone}`) || '0', 10);
 
-      let targetBal = curLocalBal;
-      if (!isNaN(userObjBal) && Math.abs(userObjBal - curLocalBal) > 0.001) {
-        targetBal = userObjBal;
-      } else if (!isNaN(dedicatedBal) && Math.abs(dedicatedBal - curLocalBal) > 0.001) {
-        targetBal = dedicatedBal;
+      const remoteBalRaw = localStorage.getItem(`userBalance_${activePhone}`);
+      const remoteBal = remoteBalRaw !== null ? parseFloat(remoteBalRaw) : NaN;
+      const userObjBal = (u && typeof u.balance === 'number') ? u.balance : NaN;
+      const userObjTs = (u && typeof u.balanceUpdatedAt === 'number') ? u.balanceUpdatedAt : 0;
+
+      // Determine authoritative balance using newest timestamp
+      let authoritativeBal = curLocalBal;
+      if (!isNaN(userObjBal) && userObjTs > localTs) {
+        authoritativeBal = userObjBal;
+        origSetItem.call(localStorage, `userBalanceTs_${activePhone}`, String(userObjTs));
+      } else if (!isNaN(remoteBal) && localTs === 0 && Math.abs(remoteBal - curLocalBal) > 0.001) {
+        authoritativeBal = remoteBal;
       }
 
-      // Also verify every approved rechargeRequests item for this phone is credited once
+      // Ensure any newly approved rechargeRequest for this user is credited once
       const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
       const credKey = `creditedRecharges_${activePhone}`;
       const creditedIds = JSON.parse(localStorage.getItem(credKey) || '[]');
@@ -128,12 +143,9 @@
           r.id &&
           !creditedIds.includes(r.id)
         ) {
-          const alreadyReflected =
-            (!isNaN(userObjBal) && userObjBal >= curLocalBal + Number(r.amount) - 0.01) ||
-            (!isNaN(dedicatedBal) && dedicatedBal >= curLocalBal + Number(r.amount) - 0.01);
-
-          if (!alreadyReflected) {
-            targetBal = +(targetBal + Number(r.amount)).toFixed(2);
+          const adminAlreadyCredited = (!isNaN(userObjBal) && userObjTs > localTs && userObjBal >= curLocalBal + Number(r.amount) - 0.01);
+          if (!adminAlreadyCredited) {
+            authoritativeBal = +(authoritativeBal + Number(r.amount)).toFixed(2);
           }
           creditedIds.push(r.id);
           newlyCredited = true;
@@ -142,23 +154,26 @@
 
       if (newlyCredited) {
         const credStr = JSON.stringify(creditedIds);
+        const nowTs = Date.now();
         origSetItem.call(localStorage, credKey, credStr);
+        origSetItem.call(localStorage, `userBalanceTs_${activePhone}`, String(nowTs));
         pushKeyToBridge(credKey, credStr);
+        pushKeyToBridge(`userBalanceTs_${activePhone}`, String(nowTs));
       }
 
-      if (Math.abs(targetBal - curLocalBal) > 0.001) {
-        const formatted = targetBal.toFixed(2);
+      if (Math.abs(authoritativeBal - curLocalBal) > 0.001) {
+        const formatted = authoritativeBal.toFixed(2);
         origSetItem.call(localStorage, 'userBalance', formatted);
         origSetItem.call(localStorage, `userBalance_${activePhone}`, formatted);
         if (users[activePhone]) {
-          users[activePhone].balance = targetBal;
+          users[activePhone].balance = authoritativeBal;
           origSetItem.call(localStorage, 'registeredUsers', JSON.stringify(users));
         }
-        balanceUpdated = true;
+        changed = true;
       }
     } catch (e) {}
 
-    return balanceUpdated;
+    return changed;
   }
 
   async function pushKeyToBridge(key, rawValue) {
@@ -255,8 +270,11 @@
     const val = parseFloat(newBalStr);
     if (isNaN(val)) return;
 
+    const nowTs = Date.now();
     origSetItem.call(localStorage, `userBalance_${activePhone}`, val.toFixed(2));
+    origSetItem.call(localStorage, `userBalanceTs_${activePhone}`, String(nowTs));
     schedulePush(`userBalance_${activePhone}`, val.toFixed(2));
+    schedulePush(`userBalanceTs_${activePhone}`, String(nowTs));
 
     try {
       const users = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
@@ -264,12 +282,14 @@
         users[activePhone] = {
           inviteCode: localStorage.getItem('userInviteCode') || '849201',
           balance: val,
+          balanceUpdatedAt: nowTs,
           earnings: 0,
           blocked: false,
           createdAt: new Date().toLocaleString()
         };
       } else {
         users[activePhone].balance = val;
+        users[activePhone].balanceUpdatedAt = nowTs;
       }
       const serialized = JSON.stringify(users);
       origSetItem.call(localStorage, 'registeredUsers', serialized);
@@ -316,7 +336,19 @@
           if (k === 'registeredUsers') {
             const localUsers = JSON.parse(localStorage.getItem('registeredUsers') || '{}');
             const remoteUsers = JSON.parse(v || '{}');
-            const merged = { ...localUsers, ...remoteUsers };
+            const merged = { ...localUsers };
+            Object.entries(remoteUsers).forEach(([ph, rUser]) => {
+              const lUser = localUsers[ph];
+              if (!lUser) {
+                merged[ph] = rUser;
+              } else {
+                const lTs = Number(lUser.balanceUpdatedAt || 0);
+                const rTs = Number(rUser.balanceUpdatedAt || 0);
+                merged[ph] = rTs >= lTs
+                  ? { ...lUser, ...rUser }
+                  : { ...rUser, ...lUser, balance: lUser.balance, balanceUpdatedAt: lTs };
+              }
+            });
             const mergedStr = JSON.stringify(merged);
             if (localStorage.getItem('registeredUsers') !== mergedStr) {
               origSetItem.call(localStorage, 'registeredUsers', mergedStr);

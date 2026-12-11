@@ -480,6 +480,15 @@
       </div>
     </section>
 
+    <!-- Live Admin Tasks & Missions -->
+    <section id="homeTasksSection" style="display:none;padding:0 16px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="honor-title" style="margin:0;">Available Tasks</div>
+        <a href="invite-task.html" style="font-size:13px;color:#0f172a;text-decoration:underline;font-weight:bold;">Open Tasks &rsaquo;</a>
+      </div>
+      <div id="homeTasksList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
     <!-- Honor Roll Section -->
     <section class="honor-section">
       <div class="honor-title">Honor Roll</div>
@@ -543,19 +552,45 @@
     }
 
     
-    const appCfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
-    if (appCfg.noticeText) {
-      document.getElementById('homeNoticeText').textContent = appCfg.noticeText;
+    function refreshHomeState() {
+      const appCfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      if (appCfg.noticeText) {
+        document.getElementById('homeNoticeText').textContent = appCfg.noticeText;
+      }
+
+      const balance = parseFloat(localStorage.getItem('userBalance') || '0');
+      const earnings = parseFloat(localStorage.getItem('personalEarnings') || '0');
+      const frozen = parseFloat(localStorage.getItem('frozenAmount') || '0');
+
+      document.getElementById('homeBalance').textContent = balance.toFixed(2);
+      document.getElementById('homeToday').textContent = earnings.toFixed(2);
+      document.getElementById('homeIncome').textContent = earnings.toFixed(2);
+      document.getElementById('homeFrozen').textContent = frozen.toFixed(2);
+
+      // Render active Admin-posted tasks directly on Home
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]').filter(t => t.active !== false);
+      const sec = document.getElementById('homeTasksSection');
+      const listEl = document.getElementById('homeTasksList');
+      if (sec && listEl) {
+        if (tasks.length === 0) {
+          sec.style.display = 'none';
+        } else {
+          sec.style.display = 'block';
+          listEl.innerHTML = tasks.slice(0, 3).map(t => `
+            <a href="invite-task.html" style="display:flex;align-items:center;justify-content:space-between;background:#ffffff;border-radius:10px;padding:12px 14px;text-decoration:none;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+              <div style="padding-right:10px;">
+                <div style="font-size:15px;font-weight:bold;margin-bottom:3px;">${t.title}</div>
+                <div style="font-size:12px;color:#64748b;">Target: ${t.targetUsers} user(s) &bull; ${t.description || 'Complete mission to claim reward'}</div>
+              </div>
+              <span style="background:#fff7ed;color:#ea580c;font-size:13px;font-weight:bold;padding:4px 10px;border-radius:999px;white-space:nowrap;">+${Number(t.reward).toFixed(2)}</span>
+            </a>
+          `).join('');
+        }
+      }
     }
 
-    const balance = parseFloat(localStorage.getItem('userBalance') || '0');
-    const earnings = parseFloat(localStorage.getItem('personalEarnings') || '0');
-    const frozen = parseFloat(localStorage.getItem('frozenAmount') || '0');
-
-    document.getElementById('homeBalance').textContent = balance.toFixed(2);
-    document.getElementById('homeToday').textContent = earnings.toFixed(2);
-    document.getElementById('homeIncome').textContent = earnings.toFixed(2);
-    document.getElementById('homeFrozen').textContent = frozen.toFixed(2);
+    refreshHomeState();
+    window.addEventListener('storage', refreshHomeState);
 
     document.getElementById('inviteQuickBtn').addEventListener('click', () => {
       const shareUrl = new URL(`register.html?invite=${localStorage.getItem('userInviteCode') || '849201'}`, window.location.href).href;

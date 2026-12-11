@@ -412,7 +412,11 @@
     }
 
     renderTasks();
+    if (window.AppBridge && typeof window.AppBridge.pullNow === 'function') {
+      window.AppBridge.pullNow().then(renderTasks);
+    }
     window.addEventListener('storage', renderTasks);
+    setInterval(renderTasks, 1500);
   </script>
   <script src="i18n.js"></script>
 </body>
