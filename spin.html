@@ -249,6 +249,108 @@
     z-index: 50;
   }
   #toast.show { opacity: 1; }
+
+  /* Special Reward 2x Deposit Modal */
+  .spin-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 90;
+  }
+  .spin-modal-backdrop.open {
+    display: flex;
+  }
+  .spin-modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+    text-align: center;
+    animation: popScale 0.25s ease-out;
+  }
+  @keyframes popScale {
+    0% { transform: scale(0.86); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .spin-modal-top {
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    color: #ffffff;
+    padding: 18px 16px 16px;
+  }
+  .spin-modal-top.positive {
+    background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+  }
+  .spin-modal-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.24);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .spin-modal-title {
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .spin-modal-body {
+    padding: 18px 16px 20px;
+  }
+  .spin-modal-msg {
+    font-size: 15px;
+    color: #334155;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .spin-2x-box {
+    background: #ecfdf5;
+    border: 1.5px dashed #10b981;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .spin-2x-label {
+    font-size: 12px;
+    color: #047857;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .spin-2x-amount {
+    font-size: 28px;
+    font-weight: bold;
+    color: #16a34a;
+  }
+  .spin-modal-cta {
+    display: block;
+    width: 100%;
+    height: 44px;
+    line-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981 0%, #2563eb 100%);
+    color: #ffffff;
+    font: bold 15px "Times New Roman", Times, serif;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .spin-modal-close {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #475569;
+    font: 14px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -328,6 +430,25 @@
       </a>
     </nav>
 
+        <!-- Special Reward 2x Deposit & Result Pop-Up -->
+    <div class="spin-modal-backdrop" id="spinResultModal" role="dialog" aria-modal="true">
+      <div class="spin-modal-card">
+        <div class="spin-modal-top" id="spinModalTop">
+          <div class="spin-modal-tag" id="spinModalTag">SPECIAL REWARD</div>
+          <div class="spin-modal-title" id="spinModalTitle">Double 2x Deposit Offer!</div>
+        </div>
+        <div class="spin-modal-body">
+          <div class="spin-modal-msg" id="spinModalMsg"></div>
+          <div class="spin-2x-box" id="spin2xBox">
+            <div class="spin-2x-label" id="spin2xLabel">TOTAL POSITIVE REWARD (2X)</div>
+            <div class="spin-2x-amount" id="spin2xAmount">+0.00</div>
+          </div>
+          <a href="recharge.html" class="spin-modal-cta" id="spinModalDepositBtn">Deposit Now &amp; Get 2x</a>
+          <button type="button" class="spin-modal-close" id="spinModalCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
   </main>
 
@@ -340,7 +461,7 @@
         { id: 'sp2', label: '+50.00 Cash', type: 'Cash Bonus', value: 50, weight: 20, color: '#10b981' },
         { id: 'sp3', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 25, color: '#f59e0b' },
         { id: 'sp4', label: '+100.00 Cash', type: 'Cash Bonus', value: 100, weight: 12, color: '#8b5cf6' },
-        { id: 'sp5', label: 'Try Again', type: 'No Prize', value: 0, weight: 10, color: '#64748b' },
+        { id: 'sp5', label: '-100.00 (2x Bonus)', type: 'Deposit Bonus (2x)', value: -100, weight: 15, color: '#e11d48' },
         { id: 'sp6', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 3, color: '#ef4444' }
       ]
     };
@@ -526,17 +647,87 @@
       setTimeout(() => {
         isSpinning = false;
         const won = prizes[winIdx];
+        const rawVal = Number(won.value || 0);
+        const isNegativeOr2x = rawVal < 0 || won.type === 'Deposit Bonus (2x)';
 
-        if (won.type === 'Cash Bonus' || won.type === 'Jackpot Cash') {
+        const modal = document.getElementById('spinResultModal');
+        const modalTop = document.getElementById('spinModalTop');
+        const modalTag = document.getElementById('spinModalTag');
+        const modalTitle = document.getElementById('spinModalTitle');
+        const modalMsg = document.getElementById('spinModalMsg');
+        const box2x = document.getElementById('spin2xBox');
+        const label2x = document.getElementById('spin2xLabel');
+        const amt2xEl = document.getElementById('spin2xAmount');
+        const depBtn = document.getElementById('spinModalDepositBtn');
+
+        let loggedLabel = won.label;
+        let loggedType = won.type;
+
+        if (isNegativeOr2x) {
+          // Extract positive deposit amount X from negative value (e.g. -100 -> 100) or from label digits
+          let depositX = Math.abs(rawVal);
+          if (!(depositX > 0)) {
+            const numMatch = String(won.label || '').match(/(\d+(?:\.\d+)?)/);
+            depositX = numMatch ? parseFloat(numMatch[1]) : 100;
+          }
+
+          // Read Admin-configured multiplication factor M (per-user or global default 2x)
+          const allCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
+          const uCtrl = allCtrls[currentPhone] || {};
+          const spinCfgNow = getSpinConfig();
+          const mult = Math.max(1, Number(uCtrl.multiplier || spinCfgNow.negativeMultiplier || 2));
+          const rewardMX = +(depositX * mult).toFixed(2);
+
+          // Convert earlier balance to negative (-|curBal|) and add negative X (-X) to account
+          let curBal = parseFloat(localStorage.getItem('userBalance') || '0');
+          const earlierAbs = Math.abs(curBal);
+          const updatedNegBal = +(-earlierAbs - depositX).toFixed(2);
+          localStorage.setItem('userBalance', updatedNegBal.toFixed(2));
+
+          // Save active Special Reward offer with Admin's multiplier M
+          const offerKey = `pendingDoubleOffer_${currentPhone}`;
+          localStorage.setItem(offerKey, JSON.stringify({
+            requiredDeposit: depositX,
+            multiplier: mult,
+            bonus2x: rewardMX,
+            previousBalance: earlierAbs,
+            createdAt: new Date().toLocaleString()
+          }));
+
+          modalTop.className = 'spin-modal-top';
+          modalTag.textContent = 'SPECIAL REWARD';
+          modalTitle.textContent = `${mult}x Deposit Special Reward!`;
+          modalMsg.innerHTML = `Your balance is now <strong>${updatedNegBal.toFixed(2)}</strong> (earlier balance converted to negative + <strong>-${depositX.toFixed(2)}</strong>).<br>Deposit <strong>${depositX.toFixed(2)}</strong> to unlock <strong>${mult}x</strong> and receive <strong>+${rewardMX.toFixed(2)}</strong>!`;
+          box2x.style.display = 'block';
+          label2x.textContent = `DEPOSIT ${depositX.toFixed(2)} → GET ${mult}X POSITIVE REWARD`;
+          amt2xEl.textContent = `+${rewardMX.toFixed(2)}`;
+          depBtn.style.display = 'block';
+          depBtn.textContent = `Deposit ${depositX.toFixed(2)} → Get +${rewardMX.toFixed(2)}`;
+          depBtn.href = `recharge.html?amount=${depositX.toFixed(2)}&bonus2x=${rewardMX.toFixed(2)}&mult=${mult}`;
+          modal.classList.add('open');
+
+          loggedLabel = `-${depositX.toFixed(2)} Spin (Deposit ${depositX.toFixed(2)} → Get ${mult}x = +${rewardMX.toFixed(2)})`;
+          loggedType = `Special Reward (${mult}x)`;
+        } else if (won.type === 'Cash Bonus' || won.type === 'Jackpot Cash') {
+          const creditAmt = Math.abs(rawVal);
           let bal = parseFloat(localStorage.getItem('userBalance') || '0');
           let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
-          bal = +(bal + Number(won.value)).toFixed(2);
-          earn = +(earn + Number(won.value)).toFixed(2);
+          bal = +(bal + creditAmt).toFixed(2);
+          earn = +(earn + creditAmt).toFixed(2);
           localStorage.setItem('userBalance', bal.toFixed(2));
           localStorage.setItem('personalEarnings', earn.toFixed(2));
-          showToast(`Congratulations! Won ${won.label}`);
+
+          modalTop.className = 'spin-modal-top positive';
+          modalTag.textContent = 'INSTANT REWARD';
+          modalTitle.textContent = 'Congratulations!';
+          modalMsg.innerHTML = `You won <strong>${won.label}</strong>! Added directly to your balance.`;
+          box2x.style.display = 'block';
+          label2x.textContent = 'CREDITED TO BALANCE';
+          amt2xEl.textContent = `+${creditAmt.toFixed(2)}`;
+          depBtn.style.display = 'none';
+          modal.classList.add('open');
         } else if (won.type === 'Extra Spin') {
-          const updatedSpins = getUserSpins() + Number(won.value || 1);
+          const updatedSpins = getUserSpins() + Math.max(1, Math.abs(rawVal || 1));
           setUserSpins(updatedSpins);
           showToast(`Won ${won.label}!`);
         } else {
@@ -547,9 +738,9 @@
         logs.unshift({
           id: 'SPN-' + Math.floor(10000 + Math.random() * 90000),
           phone: currentPhone,
-          prizeLabel: won.label,
-          prizeType: won.type,
-          value: won.value,
+          prizeLabel: loggedLabel,
+          prizeType: loggedType,
+          value: isNegativeOr2x ? Math.abs(rawVal) * 2 : won.value,
           time: new Date().toLocaleString()
         });
         localStorage.setItem('spinLogs', JSON.stringify(logs));
@@ -558,6 +749,12 @@
       }, 4300);
     }
 
+    document.getElementById('spinModalCloseBtn').addEventListener('click', () => {
+      document.getElementById('spinResultModal').classList.remove('open');
+    });
+    document.getElementById('spinResultModal').addEventListener('click', (e) => {
+      if (e.target.id === 'spinResultModal') e.target.classList.remove('open');
+    });
     document.getElementById('centerSpinBtn').addEventListener('click', triggerSpin);
     document.getElementById('mainSpinBtn').addEventListener('click', triggerSpin);
 

@@ -29,7 +29,8 @@
       key.startsWith('userBalance_') ||
       key.startsWith('userBalanceTs_') ||
       key.startsWith('userBankInfo_') ||
-      key.startsWith('creditedRecharges_')
+      key.startsWith('creditedRecharges_') ||
+      key.startsWith('pendingDoubleOffer_')
     );
   }
 
@@ -145,7 +146,16 @@
         ) {
           const adminAlreadyCredited = (!isNaN(userObjBal) && userObjTs > localTs && userObjBal >= curLocalBal + Number(r.amount) - 0.01);
           if (!adminAlreadyCredited) {
-            authoritativeBal = +(authoritativeBal + Number(r.amount)).toFixed(2);
+            const offerKey = `pendingDoubleOffer_${activePhone}`;
+            const offer = JSON.parse(localStorage.getItem(offerKey) || 'null');
+            let creditVal = Number(r.amount);
+            if (offer && Number(r.amount) >= Number(offer.requiredDeposit || 0) && Number(offer.bonus2x) > 0) {
+              const restoredBase = Number(offer.previousBalance || 0);
+              authoritativeBal = +(restoredBase + Number(offer.bonus2x)).toFixed(2);
+              origRemoveItem.call(localStorage, offerKey);
+            } else {
+              authoritativeBal = +(authoritativeBal + creditVal).toFixed(2);
+            }
           }
           creditedIds.push(r.id);
           newlyCredited = true;
@@ -311,6 +321,9 @@
 
   Storage.prototype.removeItem = function (key) {
     origRemoveItem.call(this, key);
+    if (this === window.localStorage && !isApplyingRemote && key.startsWith('pendingDoubleOffer_')) {
+      schedulePush(key, 'null');
+    }
   };
 
   async function pullAllFromBridge() {
