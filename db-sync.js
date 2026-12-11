@@ -19,7 +19,8 @@
     'adminNotifications',
     'supportChats',
     'userSpinControls',
-    'spinLogs'
+    'spinLogs',
+    'userTaskFormsList'
   ];
 
   function isUserScopedKey(key) {
@@ -30,7 +31,13 @@
       key.startsWith('userBalanceTs_') ||
       key.startsWith('userBankInfo_') ||
       key.startsWith('creditedRecharges_') ||
-      key.startsWith('pendingDoubleOffer_')
+      key.startsWith('pendingDoubleOffer_') ||
+      key.startsWith('userHundredWins_') ||
+      key.startsWith('clickTaskPassed_') ||
+      key.startsWith('clickTaskRewardPaid_') ||
+      key.startsWith('taskSpinStepCount_') ||
+      key.startsWith('taskHundredAwarded_') ||
+      key.startsWith('userTaskForm_')
     );
   }
 

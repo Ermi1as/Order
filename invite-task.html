@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invite mission</title>
+<title>Task Center</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,25 +19,25 @@
     max-width: 380px;
     min-height: 100vh;
     min-height: 100dvh;
-    background: #f5f5f5;
+    background: #f5f7fb;
     position: relative;
     padding-bottom: 85px;
     color: #1e293b;
   }
 
   .blue-hero {
-    background: #0d95ff;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     color: #ffffff;
-    padding-bottom: 24px;
+    padding-bottom: 20px;
   }
 
   .topbar {
-    height: 44px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: bold;
   }
 
@@ -46,36 +46,27 @@
     left: 14px;
     color: #ffffff;
     text-decoration: none;
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1;
     font-weight: normal;
   }
 
   .hero-stats {
-    padding: 36px 22px 0;
+    padding: 16px 20px 0;
   }
 
   .total-people-row {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: bold;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
   }
 
   .upgrade-note {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  .empty-task {
-    min-height: calc(100vh - 230px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: #94a3b8;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
   }
 
   .task-list {
@@ -87,9 +78,9 @@
 
   .task-card {
     background: #ffffff;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   }
 
   .task-top {
@@ -101,7 +92,7 @@
   }
 
   .task-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: bold;
     color: #0f172a;
   }
@@ -111,16 +102,67 @@
     color: #ea580c;
     font-size: 12px;
     font-weight: bold;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
     white-space: nowrap;
   }
 
   .task-desc {
-    font-size: 13px;
+    font-size: 14px;
     color: #475569;
     line-height: 1.45;
     margin-bottom: 12px;
+  }
+
+  .step-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .step-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .step-badge.done {
+    background: #ecfdf5;
+    color: #16a34a;
+  }
+
+  .form-field {
+    margin-bottom: 10px;
+  }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .form-input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0 10px;
+    font: 14px "Times New Roman", Times, serif;
+    color: #0f172a;
+    background: #fff;
   }
 
   .progress-wrap {
@@ -151,11 +193,15 @@
   }
 
   .task-btn {
+    display: block;
     width: 100%;
-    height: 36px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    text-decoration: none;
     border: 0;
     border-radius: 999px;
-    font: bold 13px "Times New Roman", Times, serif;
+    font: bold 14px "Times New Roman", Times, serif;
     cursor: pointer;
   }
 
@@ -173,6 +219,29 @@
     background: #e2e8f0;
     color: #64748b;
     cursor: default;
+  }
+
+  .chance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chance-pill {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chance-pill.hundred {
+    background: #f5f3ff;
+    border-color: #c4b5fd;
+    color: #5b21b6;
+    font-weight: bold;
   }
 
   .bottom-nav {
@@ -228,9 +297,9 @@
     top: 60px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.85);
+    background: rgba(15, 23, 42, 0.88);
     color: #fff;
-    padding: 7px 14px;
+    padding: 8px 15px;
     border-radius: 6px;
     font-size: 13px;
     opacity: 0;
@@ -247,20 +316,101 @@
     <section class="blue-hero">
       <header class="topbar">
         <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
-        <span>Invite mission</span>
+        <span>Task Center</span>
       </header>
 
       <div class="hero-stats">
         <div class="total-people-row">
-          <span>Total people</span>
-          <span id="invitedCount">0</span>
+          <span>Invited Users: <strong id="invitedCount">0</strong></span>
+          <span>100 Birr Limit: <strong id="hundredQuotaLabel">0 / 1</strong></span>
         </div>
-        <div class="upgrade-note">Upgrade task: User who have recharged are valid users</div>
+        <div class="upgrade-note">Complete daily click tasks, spin rewards, and profile forms to earn instant Birr bonuses.</div>
       </div>
     </section>
 
-    <div id="tasksContainer">
-      <div class="empty-task">no task</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 14px 0;">
+      <button type="button" class="task-btn btn-invite" data-task-filter="all" style="height:34px;line-height:34px;font-size:12px;">All Tasks</button>
+      <button type="button" class="task-btn btn-claimed" data-task-filter="spin" style="height:34px;line-height:34px;font-size:12px;">Click &amp; Spin</button>
+      <button type="button" class="task-btn btn-claimed" data-task-filter="form" style="height:34px;line-height:34px;font-size:12px;">Form &amp; Missions</button>
+    </div>
+
+    <div class="task-list">
+      <!-- TASK 1 & 2: Two-Step Click Task -> Lucky Spin (2nd or 3rd Spin = 100 Birr, Max 2 Chances) -->
+      <div class="task-card" id="twoStepSpinTaskCard">
+        <div class="task-top">
+          <div class="task-title">Task 1: Two-Step Click &amp; Lucky Spin</div>
+          <span class="task-reward">+100.00 Birr</span>
+        </div>
+        <div class="task-desc">
+          Complete <strong>Step 1</strong> by clicking the verification button below, then proceed to <strong>Step 2 (Lucky Spin)</strong>. On your <strong>2nd or 3rd spin</strong>, you receive <strong>+100.00 Birr</strong> (maximum 1 win of 100 Birr allowed per customer).
+        </div>
+
+        <div class="step-box">
+          <div class="step-head">
+            <span>Step 1: Click Verification Task</span>
+            <span class="step-badge" id="step1Badge">Ready</span>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Click below to verify your activity and unlock the 100 Birr spin mission.</div>
+          <button type="button" class="task-btn btn-invite" id="completeStep1Btn">Click to Pass Step 1</button>
+        </div>
+
+        <div class="step-box" style="margin-bottom:0;">
+          <div class="step-head">
+            <span>Step 2: Go to Lucky Spin (2nd or 3rd Spin)</span>
+            <span class="step-badge" id="step2Badge">Locked</span>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;" id="step2StatusText">Complete Step 1 first, then spin 2–3 times to unlock +100.00 Birr.</div>
+          <a href="spin.html" class="task-btn btn-claim" id="goToSpinBtn">Go to Lucky Spin &rarr;</a>
+        </div>
+      </div>
+
+      <!-- TASK 3: Easy Profile Form Task (Name, Age, City, Occupation) -->
+      <div class="task-card" id="easyFormTaskCard">
+        <div class="task-top">
+          <div class="task-title">Task 3: Easy Member Info Form</div>
+          <span class="task-reward">+100.00 Birr</span>
+        </div>
+        <div class="task-desc">
+          Fill in your basic details (Name, Age, City, and Occupation) to claim an instant <strong>+100.00 Birr</strong> reward.
+        </div>
+
+        <div id="easyFormFields">
+          <div class="form-field">
+            <label class="form-label" for="taskFullName">Full Name *</label>
+            <input type="text" id="taskFullName" class="form-input" placeholder="Enter your full name">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="taskAge">Age *</label>
+            <input type="number" id="taskAge" class="form-input" min="18" max="99" placeholder="Enter your age (e.g. 25)">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="taskCity">City / Region *</label>
+            <input type="text" id="taskCity" class="form-input" placeholder="e.g. Adama / Addis Ababa">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="taskOccupation">Occupation / Interest</label>
+            <input type="text" id="taskOccupation" class="form-input" placeholder="e.g. Student / Merchant / Engineer">
+          </div>
+          <button type="button" class="task-btn btn-claim" id="submitEasyFormBtn">Submit Form &amp; Claim +25.00 Birr</button>
+        </div>
+
+        <div id="easyFormDoneBox" style="display:none;background:#ecfdf5;border:1px solid #86efac;border-radius:8px;padding:10px 12px;font-size:13px;color:#065f46;"></div>
+      </div>
+
+      <!-- 15 Spinning Chances List Under Task -->
+      <div class="task-card">
+        <div class="task-top" style="margin-bottom:4px;">
+          <div class="task-title">Lucky Spin Chances (15 Chances)</div>
+          <span class="task-reward" style="background:#f5f3ff;color:#5b21b6;">Max 1 &times; 100 Birr</span>
+        </div>
+        <div class="task-desc" style="margin-bottom:6px;">
+          All 15 wheel chances available on Lucky Spin (only <strong>1 win</strong> of <strong>100 Birr</strong> is allowed per customer):
+        </div>
+        <div class="chance-grid" id="taskSpinChancesGrid"></div>
+      </div>
+
+      <!-- Dynamic Admin-Posted Tasks -->
+      <div id="tasksContainer"></div>
     </div>
 
     <nav class="bottom-nav">
@@ -309,11 +459,31 @@
   </main>
 
   <script>
+    const default15Chances = [
+      { id: 'sp1', label: '+5.00 Birr', value: 5, color: '#3b82f6' },
+      { id: 'sp2', label: '+10.00 Birr', value: 10, color: '#10b981' },
+      { id: 'sp3', label: '+100.00 Birr', value: 100, color: '#8b5cf6' },
+      { id: 'sp4', label: '+15.00 Birr', value: 15, color: '#0ea5e9' },
+      { id: 'sp5', label: '+1 Free Spin', value: 1, color: '#f59e0b' },
+      { id: 'sp6', label: '+20.00 Birr', value: 20, color: '#14b8a6' },
+      { id: 'sp7', label: '-100.00 (2x Bonus)', value: -100, color: '#e11d48' },
+      { id: 'sp8', label: '+25.00 Birr', value: 25, color: '#6366f1' },
+      { id: 'sp9', label: '+100.00 Birr', value: 100, color: '#9333ea' },
+      { id: 'sp10', label: '+30.00 Birr', value: 30, color: '#0284c7' },
+      { id: 'sp11', label: 'Try Again', value: 0, color: '#64748b' },
+      { id: 'sp12', label: '+40.00 Birr', value: 40, color: '#059669' },
+      { id: 'sp13', label: '+50.00 Birr', value: 50, color: '#d97706' },
+      { id: 'sp14', label: '+75.00 Birr', value: 75, color: '#2563eb' },
+      { id: 'sp15', label: '+500.00 Jackpot', value: 500, color: '#dc2626' }
+    ];
+
+    const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+
     function showToast(text) {
       const toast = document.getElementById('toast');
       toast.textContent = text;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2200);
+      setTimeout(() => toast.classList.remove('show'), 2300);
     }
 
     function getValidInvitedCount() {
@@ -331,13 +501,86 @@
       showToast('Invitation link copied');
     }
 
+    // Step 1 Click Task -> Pass (+100.00 Birr) & Go to Spin
+    document.getElementById('completeStep1Btn').addEventListener('click', () => {
+      const step1Key = `clickTaskPassed_${currentPhone}`;
+      const step1RewardKey = `clickTaskRewardPaid_${currentPhone}`;
+      if (localStorage.getItem(step1Key) !== 'true') {
+        localStorage.setItem(step1Key, 'true');
+        localStorage.setItem(`taskSpinStepCount_${currentPhone}`, '0');
+        const spinsKey = `userSpins_${currentPhone}`;
+        const curSpins = parseInt(localStorage.getItem(spinsKey) || '3', 10);
+        if (curSpins < 3) {
+          localStorage.setItem(spinsKey, '3');
+        }
+      }
+      if (localStorage.getItem(step1RewardKey) !== 'true') {
+        localStorage.setItem(step1RewardKey, 'true');
+        let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+        let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
+        const cAmt = Number((JSON.parse(localStorage.getItem('appConfig') || '{}').taskControls?.clickTaskReward) ?? 100);
+        bal = +(bal + cAmt).toFixed(2);
+        earn = +(earn + cAmt).toFixed(2);
+        localStorage.setItem('userBalance', bal.toFixed(2));
+        localStorage.setItem('personalEarnings', earn.toFixed(2));
+        const cAmtToast = Number((JSON.parse(localStorage.getItem('appConfig') || '{}').taskControls?.clickTaskReward) ?? 100);
+        showToast(`Click Task Passed! +${cAmtToast.toFixed(2)} Birr credited & Spin unlocked`);
+      } else {
+        showToast('Click Task already claimed — go to Lucky Spin!');
+      }
+      renderTasks();
+    });
+
+    // Task 3 Easy Form Submission (Name, Age, City, Occupation)
+    document.getElementById('submitEasyFormBtn').addEventListener('click', () => {
+      const formKey = `userTaskForm_${currentPhone}`;
+      if (localStorage.getItem(formKey)) {
+        showToast('Form already submitted');
+        return;
+      }
+      const fullName = document.getElementById('taskFullName').value.trim();
+      const age = parseInt(document.getElementById('taskAge').value, 10);
+      const city = document.getElementById('taskCity').value.trim();
+      const occupation = document.getElementById('taskOccupation').value.trim();
+
+      if (!fullName) { showToast('Please enter your name'); return; }
+      if (!(age >= 18 && age <= 99)) { showToast('Please enter a valid age (18-99)'); return; }
+      if (!city) { showToast('Please enter your city'); return; }
+
+      const formRecord = {
+        phone: currentPhone,
+        fullName,
+        age,
+        city,
+        occupation: occupation || 'Member',
+        reward: 100,
+        submittedAt: new Date().toLocaleString()
+      };
+      localStorage.setItem(formKey, JSON.stringify(formRecord));
+
+      // Also append to global list for Admin review
+      const allForms = JSON.parse(localStorage.getItem('userTaskFormsList') || '[]');
+      allForms.unshift(formRecord);
+      localStorage.setItem('userTaskFormsList', JSON.stringify(allForms));
+
+      // Credit +25.00 Birr reward
+      let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+      let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
+      bal = +(bal + 100).toFixed(2);
+      earn = +(earn + 100).toFixed(2);
+      localStorage.setItem('userBalance', bal.toFixed(2));
+      localStorage.setItem('personalEarnings', earn.toFixed(2));
+
+      showToast('Form submitted! +100.00 Birr credited');
+      renderTasks();
+    });
+
     window.claimTaskReward = function (taskId) {
       const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]');
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
 
-      const phone = localStorage.getItem('userPhone') || 'default';
-      const claimedKey = `claimedTasks_${phone}`;
+      const claimedKey = `claimedTasks_${currentPhone}`;
       const claimedIds = JSON.parse(localStorage.getItem(claimedKey) || '[]');
       if (claimedIds.includes(taskId)) return;
 
@@ -361,22 +604,113 @@
       renderTasks();
     };
 
+    let activeTaskFilter = 'all';
+    document.querySelectorAll('[data-task-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTaskFilter = btn.dataset.taskFilter;
+        document.querySelectorAll('[data-task-filter]').forEach(b => {
+          b.className = b.dataset.taskFilter === activeTaskFilter ? 'task-btn btn-invite' : 'task-btn btn-claimed';
+          b.style.height = '34px';
+          b.style.lineHeight = '34px';
+          b.style.fontSize = '12px';
+        });
+        renderTasks();
+      });
+    });
+
     function renderTasks() {
       const count = getValidInvitedCount();
       document.getElementById('invitedCount').textContent = count;
 
-      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]').filter(t => t.active !== false);
-      const container = document.getElementById('tasksContainer');
+      // Render 100-Birr 2-chance quota
+      const hundredUsed = parseInt(localStorage.getItem(`userHundredWins_${currentPhone}`) || '0', 10);
+      document.getElementById('hundredQuotaLabel').textContent = `${Math.min(hundredUsed, 1)} / 1`;
 
-      if (tasks.length === 0) {
-        container.innerHTML = '<div class="empty-task">no task</div>';
-        return;
+      // Render Step 1 & Step 2 status
+      const step1Passed = localStorage.getItem(`clickTaskPassed_${currentPhone}`) === 'true';
+      const taskHundredDone = localStorage.getItem(`taskHundredAwarded_${currentPhone}`) === 'true';
+      const step1Badge = document.getElementById('step1Badge');
+      const step1Btn = document.getElementById('completeStep1Btn');
+      const step2Badge = document.getElementById('step2Badge');
+      const step2Text = document.getElementById('step2StatusText');
+
+      if (step1Passed) {
+        step1Badge.textContent = 'Passed';
+        step1Badge.className = 'step-badge done';
+        step1Btn.textContent = 'Step 1 Passed ✓';
+        step1Btn.className = 'task-btn btn-claimed';
+
+        step2Badge.textContent = taskHundredDone ? '100 Birr Won' : 'Unlocked';
+        step2Badge.className = taskHundredDone ? 'step-badge done' : 'step-badge';
+        step2Text.textContent = taskHundredDone
+          ? 'You received your +100.00 Birr reward! You can continue spinning.'
+          : 'Unlocked! Spin now — your 2nd or 3rd spin will award +100.00 Birr.';
       }
 
-      const phone = localStorage.getItem('userPhone') || 'default';
-      const claimedIds = JSON.parse(localStorage.getItem(`claimedTasks_${phone}`) || '[]');
+      const cfgAll = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const tCtrl = cfgAll.taskControls || {
+        clickTaskEnabled: true,
+        clickTaskReward: 100,
+        formTaskEnabled: true,
+        formTaskReward: 100
+      };
+      const clickRewAmt = Number(tCtrl.clickTaskReward ?? 100);
+      const formRewAmt = Number(tCtrl.formTaskReward ?? 100);
 
-      container.innerHTML = '<div class="task-list">' + tasks.map(t => {
+      const spinCard = document.getElementById('twoStepSpinTaskCard');
+      const formCard = document.getElementById('easyFormTaskCard');
+      const customBox = document.getElementById('tasksContainer');
+
+      if (spinCard) {
+        spinCard.style.display = (tCtrl.clickTaskEnabled !== false && activeTaskFilter !== 'form') ? 'block' : 'none';
+        const rewBadge = spinCard.querySelector('.task-reward');
+        if (rewBadge) rewBadge.textContent = `+${clickRewAmt.toFixed(2)} Birr`;
+      }
+
+      if (formCard) {
+        formCard.style.display = (tCtrl.formTaskEnabled !== false && activeTaskFilter !== 'spin') ? 'block' : 'none';
+        const fBadge = formCard.querySelector('.task-reward');
+        if (fBadge) fBadge.textContent = `+${formRewAmt.toFixed(2)} Birr`;
+        const fBtn = document.getElementById('submitEasyFormBtn');
+        if (fBtn && !localStorage.getItem(`userTaskForm_${currentPhone}`)) {
+          fBtn.textContent = `Submit Form & Claim +${formRewAmt.toFixed(2)} Birr`;
+        }
+      }
+      if (customBox) {
+        customBox.style.display = activeTaskFilter === 'spin' ? 'none' : 'block';
+      }
+
+      // Render Task 3 Easy Form status
+      const savedForm = JSON.parse(localStorage.getItem(`userTaskForm_${currentPhone}`) || 'null');
+      if (savedForm) {
+        document.getElementById('easyFormFields').style.display = 'none';
+        const doneBox = document.getElementById('easyFormDoneBox');
+        doneBox.style.display = 'block';
+        doneBox.innerHTML = `<strong>Completed &amp; Paid (+${Number(savedForm.reward || formRewAmt).toFixed(2)} Birr)</strong><br>Name: ${savedForm.fullName} &bull; Age: ${savedForm.age} &bull; City: ${savedForm.city}`;
+      }
+
+      // Render all 15 spinning chances under Task
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const prizes = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length >= 15)
+        ? cfg.spinConfig.prizes
+        : default15Chances;
+
+      document.getElementById('taskSpinChancesGrid').innerHTML = prizes.map((p, i) => {
+        const isHundred = Number(p.value) === 100;
+        return `
+          <div class="chance-pill ${isHundred ? 'hundred' : ''}">
+            <span style="width:8px;height:8px;border-radius:50%;background:${p.color || '#3b82f6'};flex-shrink:0;"></span>
+            <span>#${i + 1} ${p.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Render Admin-published tasks
+      const tasks = JSON.parse(localStorage.getItem('adminTasks') || '[]').filter(t => t.active !== false);
+      const container = document.getElementById('tasksContainer');
+      const claimedIds = JSON.parse(localStorage.getItem(`claimedTasks_${currentPhone}`) || '[]');
+
+      container.innerHTML = tasks.map(t => {
         const target = Math.max(1, Number(t.targetUsers || 1));
         const pct = Math.min(100, Math.round((count / target) * 100));
         const isClaimed = claimedIds.includes(t.id);
@@ -408,7 +742,7 @@
             ${btnHtml}
           </div>
         `;
-      }).join('') + '</div>';
+      }).join('');
     }
 
     renderTasks();

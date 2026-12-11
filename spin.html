@@ -456,13 +456,23 @@
     const defaultSpinConfig = {
       enabled: true,
       defaultSpins: 3,
+      maxHundredWins: 1,
       prizes: [
-        { id: 'sp1', label: '+20.00 Cash', type: 'Cash Bonus', value: 20, weight: 30, color: '#3b82f6' },
-        { id: 'sp2', label: '+50.00 Cash', type: 'Cash Bonus', value: 50, weight: 20, color: '#10b981' },
-        { id: 'sp3', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 25, color: '#f59e0b' },
-        { id: 'sp4', label: '+100.00 Cash', type: 'Cash Bonus', value: 100, weight: 12, color: '#8b5cf6' },
-        { id: 'sp5', label: '-100.00 (2x Bonus)', type: 'Deposit Bonus (2x)', value: -100, weight: 15, color: '#e11d48' },
-        { id: 'sp6', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 3, color: '#ef4444' }
+        { id: 'sp1', label: '+5.00 Birr', type: 'Cash Bonus', value: 5, weight: 14, color: '#3b82f6' },
+        { id: 'sp2', label: '+10.00 Birr', type: 'Cash Bonus', value: 10, weight: 12, color: '#10b981' },
+        { id: 'sp3', label: '+100.00 Birr', type: '100 Birr Reward', value: 100, weight: 8, color: '#8b5cf6' },
+        { id: 'sp4', label: '+15.00 Birr', type: 'Cash Bonus', value: 15, weight: 11, color: '#0ea5e9' },
+        { id: 'sp5', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 12, color: '#f59e0b' },
+        { id: 'sp6', label: '+20.00 Birr', type: 'Cash Bonus', value: 20, weight: 10, color: '#14b8a6' },
+        { id: 'sp7', label: '-100.00 (2x Bonus)', type: 'Deposit Bonus (2x)', value: -100, weight: 8, color: '#e11d48' },
+        { id: 'sp8', label: '+25.00 Birr', type: 'Cash Bonus', value: 25, weight: 8, color: '#6366f1' },
+        { id: 'sp9', label: '+100.00 Birr', type: '100 Birr Reward', value: 100, weight: 7, color: '#9333ea' },
+        { id: 'sp10', label: '+30.00 Birr', type: 'Cash Bonus', value: 30, weight: 6, color: '#0284c7' },
+        { id: 'sp11', label: 'Try Again', type: 'No Prize', value: 0, weight: 9, color: '#64748b' },
+        { id: 'sp12', label: '+40.00 Birr', type: 'Cash Bonus', value: 40, weight: 5, color: '#059669' },
+        { id: 'sp13', label: '+50.00 Birr', type: 'Cash Bonus', value: 50, weight: 4, color: '#d97706' },
+        { id: 'sp14', label: '+75.00 Birr', type: 'Cash Bonus', value: 75, weight: 3, color: '#2563eb' },
+        { id: 'sp15', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 1, color: '#dc2626' }
       ]
     };
 
@@ -482,16 +492,30 @@
 
     function getSpinConfig() {
       const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
-      const base = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length > 0)
+      const base = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length >= 15)
         ? cfg.spinConfig
         : defaultSpinConfig;
       const uCtrl = getUserSpinControl();
       return {
         ...base,
+        maxHundredWins: Number(base.maxHundredWins || 1),
         // Per-user enabled flag overrides general setting if set
         enabled: typeof uCtrl.enabled === 'boolean' ? uCtrl.enabled : (base.enabled !== false),
         nextPrizeId: uCtrl.nextPrizeId || ''
       };
+    }
+
+    function getUserHundredWinsCount() {
+      const stored = localStorage.getItem(`userHundredWins_${currentPhone}`);
+      if (stored !== null) return parseInt(stored, 10) || 0;
+      const logs = JSON.parse(localStorage.getItem('spinLogs') || '[]');
+      return logs.filter(l => l.phone === currentPhone && Number(l.value) === 100).length;
+    }
+
+    function incrementUserHundredWins() {
+      const next = getUserHundredWinsCount() + 1;
+      localStorage.setItem(`userHundredWins_${currentPhone}`, String(next));
+      return next;
     }
 
     function getUserSpins() {
@@ -552,8 +576,8 @@
         ctx.rotate(startAngle + arc / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px "Times New Roman", Times, serif';
-        ctx.fillText(prizes[i].label, r - 12, 4);
+        ctx.font = prizes.length >= 12 ? 'bold 9.5px "Times New Roman", Times, serif' : 'bold 11px "Times New Roman", Times, serif';
+        ctx.fillText(prizes[i].label, r - 8, 3.5);
         ctx.restore();
       }
     }
@@ -570,13 +594,22 @@
         ? 'Spinning Paused by Admin'
         : (spinsLeft > 0 ? `Spin Now (${spinsLeft} left)` : 'No Spins Remaining');
 
-      document.getElementById('rewardTypesList').innerHTML = cfg.prizes.map(p => `
+      const hundredUsed = getUserHundredWinsCount();
+      const maxHundred = cfg.maxHundredWins || 1;
+      const hundredStatusBanner = `
+        <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px;color:#5b21b6;display:flex;justify-content:space-between;align-items:center;">
+          <span><strong>${cfg.prizes.length} Spinning Chances</strong> &bull; 100 Birr Limit</span>
+          <strong>${Math.min(hundredUsed, maxHundred)} / ${maxHundred} Used</strong>
+        </div>
+      `;
+      document.getElementById('rewardTypesList').innerHTML = hundredStatusBanner + cfg.prizes.map((p, idx) => `
         <div class="reward-type-row">
           <div>
+            <span style="font-size:11px;color:#64748b;margin-right:4px;">#${idx + 1}</span>
             <span class="reward-dot" style="background:${p.color || '#3b82f6'};"></span>
             <strong>${p.label}</strong>
           </div>
-          <span class="reward-type-badge">${p.type}</span>
+          <span class="reward-type-badge">${Number(p.value) === 100 ? 'Max 1x / User' : p.type}</span>
         </div>
       `).join('');
 
@@ -625,16 +658,66 @@
       renderRewardTypesAndHistory();
 
       const prizes = cfg.prizes;
+      const hundredUsed = getUserHundredWinsCount();
+      const maxHundred = cfg.maxHundredWins || 1;
+      const step1Passed = localStorage.getItem(`clickTaskPassed_${currentPhone}`) === 'true';
+      const taskSpinKey = `taskSpinStepCount_${currentPhone}`;
+      const taskHundredDoneKey = `taskHundredAwarded_${currentPhone}`;
+
+      let taskSpinNum = parseInt(localStorage.getItem(taskSpinKey) || '0', 10);
+      if (step1Passed) {
+        taskSpinNum += 1;
+        localStorage.setItem(taskSpinKey, String(taskSpinNum));
+      }
+
       let winIdx = -1;
       if (cfg.nextPrizeId) {
         winIdx = prizes.findIndex(p => p.id === cfg.nextPrizeId);
-        // Consume the predetermined next-spin target so subsequent spins revert to Auto unless Admin sets another
         const uCtrl = getUserSpinControl();
         delete uCtrl.nextPrizeId;
         saveUserSpinControl(uCtrl);
       }
+
+      // Guarantee 100 Birr on 2nd or 3rd spin after passing Step 1 Click Task (within the 2-chance 100 Birr limit)
+      if (
+        winIdx < 0 &&
+        step1Passed &&
+        localStorage.getItem(taskHundredDoneKey) !== 'true' &&
+        hundredUsed < maxHundred &&
+        (taskSpinNum === 2 || taskSpinNum === 3)
+      ) {
+        const targetSpin = parseInt(localStorage.getItem(`taskTargetSpinNum_${currentPhone}`) || '0', 10) || (Math.random() < 0.5 ? 2 : 3);
+        localStorage.setItem(`taskTargetSpinNum_${currentPhone}`, String(targetSpin));
+        if (taskSpinNum >= targetSpin) {
+          const hundredIdx = prizes.findIndex(p => Number(p.value) === 100);
+          if (hundredIdx >= 0) {
+            winIdx = hundredIdx;
+            localStorage.setItem(taskHundredDoneKey, 'true');
+          }
+        }
+      }
+
       if (winIdx < 0) {
-        winIdx = pickWeightedIndex(prizes);
+        // Enforce max 2 chances of 100 Birr per customer
+        const eligiblePrizes = hundredUsed >= maxHundred
+          ? prizes.map(p => (Number(p.value) === 100 ? { ...p, weight: 0 } : p))
+          : prizes;
+        const anyWeight = eligiblePrizes.some(p => Number(p.weight || 0) > 0);
+        if (!anyWeight) {
+          winIdx = prizes.findIndex(p => Number(p.value) !== 100);
+          if (winIdx < 0) winIdx = 0;
+        } else {
+          // Weighted pick honoring zeroed-out 100-Birr slices once 2 wins reached
+          const totalW = eligiblePrizes.reduce((s, p) => s + Math.max(0, Number(p.weight || 0)), 0);
+          let r = Math.random() * totalW;
+          winIdx = 0;
+          for (let i = 0; i < eligiblePrizes.length; i++) {
+            const w = Math.max(0, Number(eligiblePrizes[i].weight || 0));
+            if (w <= 0) continue;
+            r -= w;
+            if (r <= 0) { winIdx = i; break; }
+          }
+        }
       }
       const sliceDeg = 360 / prizes.length;
       const targetCenterDeg = winIdx * sliceDeg + sliceDeg / 2;
@@ -708,8 +791,12 @@
 
           loggedLabel = `-${depositX.toFixed(2)} Spin (Deposit ${depositX.toFixed(2)} → Get ${mult}x = +${rewardMX.toFixed(2)})`;
           loggedType = `Special Reward (${mult}x)`;
-        } else if (won.type === 'Cash Bonus' || won.type === 'Jackpot Cash') {
+        } else if (won.type === 'Cash Bonus' || won.type === '100 Birr Reward' || won.type === 'Jackpot Cash') {
           const creditAmt = Math.abs(rawVal);
+          if (creditAmt === 100) {
+            incrementUserHundredWins();
+            localStorage.setItem(`taskHundredAwarded_${currentPhone}`, 'true');
+          }
           let bal = parseFloat(localStorage.getItem('userBalance') || '0');
           let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
           bal = +(bal + creditAmt).toFixed(2);
