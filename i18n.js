@@ -1,32 +1,30 @@
 // Global Multi-Language Support (World + Ethiopian Languages) & Enhanced Readability
 (function () {
   const LANGUAGES = [
-    // Ethiopian Languages
-    { code: 'am', name: 'አማርኛ (Amharic)', group: 'Ethiopia' },
-    { code: 'om', name: 'Afaan Oromoo (Oromo)', group: 'Ethiopia' },
-    { code: 'ti', name: 'ትግርኛ (Tigrinya)', group: 'Ethiopia' },
-    { code: 'so', name: 'Af Soomaali (Somali)', group: 'Ethiopia' },
-    { code: 'wal', name: 'Wolaytta (Wolayttattuwa)', group: 'Ethiopia' },
-    { code: 'sid', name: 'Sidaamu Afoo (Sidama)', group: 'Ethiopia' },
-    { code: 'aa', name: 'Qafaraf (Afar)', group: 'Ethiopia' },
-    // Major World Languages
-    { code: 'en', name: 'English', group: 'World' },
-    { code: 'zh', name: '中文 (Chinese)', group: 'World' },
-    { code: 'es', name: 'Español (Spanish)', group: 'World' },
-    { code: 'ar', name: 'العربية (Arabic)', group: 'World', dir: 'rtl' },
-    { code: 'hi', name: 'हिन्दी (Hindi)', group: 'World' },
-    { code: 'fr', name: 'Français (French)', group: 'World' },
-    { code: 'pt', name: 'Português (Portuguese)', group: 'World' },
-    { code: 'ru', name: 'Русский (Russian)', group: 'World' },
-    { code: 'bn', name: 'বাংলা (Bengali)', group: 'World' },
-    { code: 'ja', name: '日本語 (Japanese)', group: 'World' },
-    { code: 'de', name: 'Deutsch (German)', group: 'World' },
-    { code: 'ko', name: '한국어 (Korean)', group: 'World' },
-    { code: 'tr', name: 'Türkçe (Turkish)', group: 'World' },
-    { code: 'vi', name: 'Tiếng Việt (Vietnamese)', group: 'World' },
-    { code: 'it', name: 'Italiano (Italian)', group: 'World' },
-    { code: 'sw', name: 'Kiswahili (Swahili)', group: 'World' }
-  ];
+    { code: 'aa', name: 'Afar (Qafaraf)', sortKey: 'Afar' },
+    { code: 'am', name: 'Amharic (አማርኛ)', sortKey: 'Amharic' },
+    { code: 'ar', name: 'Arabic (العربية)', sortKey: 'Arabic', dir: 'rtl' },
+    { code: 'bn', name: 'Bengali (বাংলা)', sortKey: 'Bengali' },
+    { code: 'zh', name: 'Chinese (中文)', sortKey: 'Chinese' },
+    { code: 'en', name: 'English', sortKey: 'English' },
+    { code: 'fr', name: 'French (Français)', sortKey: 'French' },
+    { code: 'de', name: 'German (Deutsch)', sortKey: 'German' },
+    { code: 'hi', name: 'Hindi (हिन्दी)', sortKey: 'Hindi' },
+    { code: 'it', name: 'Italian (Italiano)', sortKey: 'Italian' },
+    { code: 'ja', name: 'Japanese (日本語)', sortKey: 'Japanese' },
+    { code: 'ko', name: 'Korean (한국어)', sortKey: 'Korean' },
+    { code: 'om', name: 'Oromo (Afaan Oromoo)', sortKey: 'Oromo' },
+    { code: 'pt', name: 'Portuguese (Português)', sortKey: 'Portuguese' },
+    { code: 'ru', name: 'Russian (Русский)', sortKey: 'Russian' },
+    { code: 'sid', name: 'Sidama (Sidaamu Afoo)', sortKey: 'Sidama' },
+    { code: 'so', name: 'Somali (Af Soomaali)', sortKey: 'Somali' },
+    { code: 'es', name: 'Spanish (Español)', sortKey: 'Spanish' },
+    { code: 'sw', name: 'Swahili (Kiswahili)', sortKey: 'Swahili' },
+    { code: 'ti', name: 'Tigrinya (ትግርኛ)', sortKey: 'Tigrinya' },
+    { code: 'tr', name: 'Turkish (Türkçe)', sortKey: 'Turkish' },
+    { code: 'vi', name: 'Vietnamese (Tiếng Việt)', sortKey: 'Vietnamese' },
+    { code: 'wal', name: 'Wolaytta (Wolayttattuwa)', sortKey: 'Wolaytta' }
+  ].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
   // Comprehensive phrase dictionary covering UI navigation, headers, buttons, and labels
   const DICT = {
@@ -739,28 +737,14 @@
 
       function renderLangOptions(filter = '') {
         const q = filter.trim().toLowerCase();
-        const eth = LANGUAGES.filter(l => l.group === 'Ethiopia' && l.name.toLowerCase().includes(q));
-        const world = LANGUAGES.filter(l => l.group === 'World' && l.name.toLowerCase().includes(q));
+        const matches = LANGUAGES.filter(l => l.name.toLowerCase().includes(q) || l.code.toLowerCase().includes(q));
 
-        let html = '';
-        if (eth.length) {
-          html += `<div class="lang-group-label">Ethiopian Languages (ኢትዮጵያ)</div>`;
-          html += eth.map(l => `
-            <button type="button" class="lang-choice-btn ${l.code === curLang ? 'active' : ''}" data-code="${l.code}">
-              <span>${l.name}</span>
-              <span>${l.code === curLang ? '&#10003;' : ''}</span>
-            </button>
-          `).join('');
-        }
-        if (world.length) {
-          html += `<div class="lang-group-label">World Languages</div>`;
-          html += world.map(l => `
-            <button type="button" class="lang-choice-btn ${l.code === curLang ? 'active' : ''}" data-code="${l.code}">
-              <span>${l.name}</span>
-              <span>${l.code === curLang ? '&#10003;' : ''}</span>
-            </button>
-          `).join('');
-        }
+        const html = matches.map(l => `
+          <button type="button" class="lang-choice-btn ${l.code === curLang ? 'active' : ''}" data-code="${l.code}">
+            <span>${l.name}</span>
+            <span>${l.code === curLang ? '&#10003;' : ''}</span>
+          </button>
+        `).join('');
         document.getElementById('langListScroll').innerHTML = html || '<div style="text-align:center;padding:20px;color:#64748b;">No language found</div>';
 
         document.querySelectorAll('.lang-choice-btn').forEach(choice => {

@@ -344,22 +344,39 @@
       ]
     };
 
-    function getSpinConfig() {
-      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
-      if (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length > 0) {
-        return cfg.spinConfig;
-      }
-      return defaultSpinConfig;
-    }
-
     const currentPhone = localStorage.getItem('userPhone') || '63636536363';
     const spinsStorageKey = `userSpins_${currentPhone}`;
+
+    function getUserSpinControl() {
+      const allUserCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
+      return allUserCtrls[currentPhone] || {};
+    }
+
+    function saveUserSpinControl(ctrlObj) {
+      const allUserCtrls = JSON.parse(localStorage.getItem('userSpinControls') || '{}');
+      allUserCtrls[currentPhone] = ctrlObj;
+      localStorage.setItem('userSpinControls', JSON.stringify(allUserCtrls));
+    }
+
+    function getSpinConfig() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      const base = (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length > 0)
+        ? cfg.spinConfig
+        : defaultSpinConfig;
+      const uCtrl = getUserSpinControl();
+      return {
+        ...base,
+        // Per-user enabled flag overrides general setting if set
+        enabled: typeof uCtrl.enabled === 'boolean' ? uCtrl.enabled : (base.enabled !== false),
+        nextPrizeId: uCtrl.nextPrizeId || ''
+      };
+    }
 
     function getUserSpins() {
       const cfg = getSpinConfig();
       const stored = localStorage.getItem(spinsStorageKey);
       if (stored === null) {
-        const initCount = Number(cfg.defaultSpins ?? 3);
+        const initCount = Number(cfg.defaultSpins ?? 0);
         localStorage.setItem(spinsStorageKey, String(initCount));
         return initCount;
       }
@@ -486,7 +503,17 @@
       renderRewardTypesAndHistory();
 
       const prizes = cfg.prizes;
-      const winIdx = pickWeightedIndex(prizes);
+      let winIdx = -1;
+      if (cfg.nextPrizeId) {
+        winIdx = prizes.findIndex(p => p.id === cfg.nextPrizeId);
+        // Consume the predetermined next-spin target so subsequent spins revert to Auto unless Admin sets another
+        const uCtrl = getUserSpinControl();
+        delete uCtrl.nextPrizeId;
+        saveUserSpinControl(uCtrl);
+      }
+      if (winIdx < 0) {
+        winIdx = pickWeightedIndex(prizes);
+      }
       const sliceDeg = 360 / prizes.length;
       const targetCenterDeg = winIdx * sliceDeg + sliceDeg / 2;
       const extraTurns = 360 * 6;
