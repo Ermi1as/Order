@@ -432,6 +432,17 @@
           <span>Invite Task</span>
         </a>
 
+        <button type="button" class="service-item" onclick="window.openLanguagePicker && window.openLanguagePicker()">
+          <div class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.6 9h16.8M3.6 15h16.8" stroke="#3b82f6"/>
+              <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+            </svg>
+          </div>
+          <span>Language</span>
+        </button>
+
         <button type="button" class="service-item" id="signOutBtn">
           <div class="icon-box">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="1.8">
@@ -442,6 +453,18 @@
           <span>Sign Out</span>
         </button>
       </div>
+    </section>
+
+    <!-- Quick Direct Support & Lucky Spin Card -->
+    <section class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;">
+      <a href="message.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;background:#eff6ff;padding:10px 12px;border-radius:8px;color:#1e3a8a;font-size:13px;font-weight:bold;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#2563eb"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>Chat with Admin</span>
+      </a>
+      <a href="spin.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;background:#fff7ed;padding:10px 12px;border-radius:8px;color:#9a3412;font-size:13px;font-weight:bold;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#f97316"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>
+        <span>Lucky Spin</span>
+      </a>
     </section>
 
     <button type="button" class="fab-support" id="supportBtn" aria-label="Customer Service">
@@ -546,7 +569,7 @@
     });
 
     document.getElementById('supportBtn').addEventListener('click', function () {
-      showToast('Connecting to support...');
+      window.location.href = 'message.html';
     });
   
     const wdModal = document.getElementById('withdrawModal');
@@ -585,5 +608,6 @@
     });
 
   </script>
+  <script src="i18n.js"></script>
 </body>
 </html>

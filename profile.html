@@ -237,6 +237,14 @@
           <span>&rsaquo;</span>
         </span>
       </div>
+
+      <div class="info-row" id="profileLangRow">
+        <span>Language</span>
+        <span class="info-val">
+          <span id="profCurrentLang">English</span>
+          <span>&rsaquo;</span>
+        </span>
+      </div>
     </div>
 
     <div class="logout-wrap">
@@ -317,6 +325,10 @@
       document.getElementById('bankBindStatus').textContent = info.accountNum ? 'already bind' : 'not bound';
     }
     refreshBankStatus();
+    document.getElementById('profCurrentLang').textContent = (localStorage.getItem('appLanguage') || 'en').toUpperCase();
+    document.getElementById('profileLangRow').addEventListener('click', () => {
+      document.getElementById('globalLangBtn')?.click();
+    });
 
     document.getElementById('bankCardRow').addEventListener('click', () => {
       const info = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
@@ -340,6 +352,10 @@
       }
       localStorage.setItem('userBankInfo', JSON.stringify({ bankName, ownerName, accountNum }));
       refreshBankStatus();
+    document.getElementById('profCurrentLang').textContent = (localStorage.getItem('appLanguage') || 'en').toUpperCase();
+    document.getElementById('profileLangRow').addEventListener('click', () => {
+      document.getElementById('globalLangBtn')?.click();
+    });
       bankModal.classList.remove('open');
       showToast('Bank card bound successfully');
     });
@@ -349,5 +365,6 @@
       window.location.href = 'index.html';
     });
   </script>
+  <script src="i18n.js"></script>
 </body>
 </html>

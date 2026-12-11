@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Message</title>
+<title>Direct Message - Customer Support</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -17,68 +17,172 @@
   .screen {
     width: 100%;
     max-width: 380px;
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: #f5f5f5;
+    height: 100vh;
+    height: 100dvh;
+    background: #f1f5f9;
     position: relative;
-    padding-bottom: 85px;
+    display: flex;
+    flex-direction: column;
     color: #1e293b;
   }
 
   .topbar {
-    background: #ffffff;
-    color: #0f172a;
-    height: 44px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #ffffff;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     font-size: 16px;
     font-weight: bold;
+    flex-shrink: 0;
   }
 
   .back-btn {
     position: absolute;
     left: 14px;
-    color: #0f172a;
+    color: #ffffff;
     text-decoration: none;
     font-size: 22px;
     line-height: 1;
     font-weight: normal;
   }
 
-  .empty-center {
-    min-height: calc(100vh - 140px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: #94a3b8;
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+    margin-right: 6px;
   }
 
-  .msg-list {
-    padding: 12px 14px;
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  .msg-card {
-    background: #fff;
-    border-radius: 8px;
-    padding: 12px 14px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  .history-divider {
+    text-align: center;
+    font-size: 11px;
+    color: #64748b;
+    background: #e2e8f0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    align-self: center;
+    margin: 4px 0;
   }
-  .msg-title {
+
+  .msg-bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    max-width: 80%;
+  }
+  .msg-bubble-wrap.user {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .msg-bubble-wrap.admin {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+
+  .msg-sender {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 3px;
+  }
+
+  .msg-bubble {
+    padding: 9px 13px;
+    border-radius: 12px;
     font-size: 14px;
-    font-weight: bold;
-    color: #0f172a;
-    margin-bottom: 4px;
-  }
-  .msg-body {
-    font-size: 13px;
-    color: #475569;
     line-height: 1.45;
+    word-break: break-word;
+  }
+  .msg-bubble-wrap.user .msg-bubble {
+    background: #2563eb;
+    color: #ffffff;
+    border-bottom-right-radius: 3px;
+  }
+  .msg-bubble-wrap.admin .msg-bubble {
+    background: #ffffff;
+    color: #0f172a;
+    border-bottom-left-radius: 3px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+
+  /* Quick Prompts */
+  .quick-prompts {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 12px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .quick-prompts::-webkit-scrollbar { display: none; }
+
+  .qp-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font: 11px "Times New Roman", Times, serif;
+    color: #334155;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Composer Bar */
+  .chat-composer {
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    padding: 8px 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 58px;
+    flex-shrink: 0;
+  }
+
+  .chat-input {
+    flex: 1;
+    height: 38px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 0 14px;
+    font: 14px "Times New Roman", Times, serif;
+    outline: none;
+    color: #0f172a;
+  }
+  .chat-input:focus {
+    border-color: #2563eb;
+  }
+
+  .send-btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: bold 13px "Times New Roman", Times, serif;
+    cursor: pointer;
   }
 
   .bottom-nav {
@@ -134,12 +238,21 @@
   <main class="screen">
     <header class="topbar">
       <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
-      <span>message</span>
+      <span><span class="online-dot"></span>Direct Support (Admin)</span>
     </header>
 
-    <div id="messageContainer">
-      <div class="empty-center">no message</div>
+    <div class="chat-scroll" id="chatScroll"></div>
+
+    <div class="quick-prompts">
+      <button type="button" class="qp-btn" data-msg="Hello Admin, please check my deposit.">Check my deposit</button>
+      <button type="button" class="qp-btn" data-msg="Hello Admin, I submitted a withdrawal request.">Withdrawal status</button>
+      <button type="button" class="qp-btn" data-msg="How can I get more Lucky Spin chances?">Lucky Spin help</button>
     </div>
+
+    <form class="chat-composer" id="chatForm">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Write a direct message to Admin..." autocomplete="off">
+      <button type="submit" class="send-btn">Send</button>
+    </form>
 
     <nav class="bottom-nav">
       <a href="home.html" class="nav-item">
@@ -148,12 +261,15 @@
         </svg>
         <span>Home</span>
       </a>
+
       <a href="recharge.html" class="nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
-          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
         </svg>
         <span>Recharge</span>
       </a>
+
       <a href="grab.html" class="nav-item nav-center-wrap">
         <div class="nav-center-btn">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
@@ -162,15 +278,19 @@
         </div>
         <span>Grab</span>
       </a>
+
       <a href="order.html" class="nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
-          <path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
         </svg>
         <span>Order</span>
       </a>
+
       <a href="account.html" class="nav-item active">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
-          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
         </svg>
         <span>Bill</span>
       </a>
@@ -178,12 +298,83 @@
   </main>
 
   <script>
-    const msgs = JSON.parse(localStorage.getItem('userMessages') || '[]');
-    if (msgs.length > 0) {
-      document.getElementById('messageContainer').innerHTML = `<div class="msg-list">` +
-        msgs.map(m => `<div class="msg-card"><div class="msg-title">${m.title}</div><div class="msg-body">${m.body}</div></div>`).join('') +
-        `</div>`;
+    const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+    const chatScroll = document.getElementById('chatScroll');
+    const chatInput = document.getElementById('chatInput');
+
+    function getAllThreads() {
+      return JSON.parse(localStorage.getItem('supportChats') || '{}');
     }
+
+    function ensureInitialThread() {
+      const threads = getAllThreads();
+      if (!threads[currentPhone] || threads[currentPhone].length === 0) {
+        threads[currentPhone] = [
+          {
+            sender: 'admin',
+            text: 'Welcome to Official Customer Support! How can we help you today?',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isPrevious: false
+          }
+        ];
+        localStorage.setItem('supportChats', JSON.stringify(threads));
+      }
+    }
+
+    function renderChat() {
+      ensureInitialThread();
+      const threads = getAllThreads();
+      const msgs = threads[currentPhone] || [];
+
+      let html = '';
+      if (msgs.length > 1) {
+        html += '<div class="history-divider">Previous conversation history</div>';
+      }
+
+      html += msgs.map(m => `
+        <div class="msg-bubble-wrap ${m.sender === 'user' ? 'user' : 'admin'}">
+          <div class="msg-sender">${m.sender === 'user' ? 'You' : 'Admin Support'}</div>
+          <div class="msg-bubble">${m.text}</div>
+          <div class="msg-time">${m.time}</div>
+        </div>
+      `).join('');
+
+      chatScroll.innerHTML = html;
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function sendUserMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const threads = getAllThreads();
+      if (!threads[currentPhone]) threads[currentPhone] = [];
+      threads[currentPhone].push({
+        sender: 'user',
+        text: clean,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        unreadByAdmin: true
+      });
+      localStorage.setItem('supportChats', JSON.stringify(threads));
+      renderChat();
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendUserMessage(chatInput.value);
+      chatInput.value = '';
+    });
+
+    document.querySelectorAll('.qp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sendUserMessage(btn.dataset.msg);
+      });
+    });
+
+    renderChat();
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'supportChats') renderChat();
+    });
   </script>
+  <script src="i18n.js"></script>
 </body>
 </html>

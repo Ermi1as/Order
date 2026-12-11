@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Spin Rewards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: #e9edf2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 380px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #54b9bc 0%, #3d85d6 45%, #f5f7fb 45%);
+    position: relative;
+    padding-bottom: 85px;
+    color: #1e293b;
+  }
+
+  .topbar {
+    color: #fff;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .back-btn {
+    position: absolute;
+    left: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: normal;
+  }
+
+  .spin-header-info {
+    text-align: center;
+    color: #fff;
+    padding: 4px 16px 14px;
+  }
+  .spin-header-info h2 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  .spin-chances-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  /* Wheel Card */
+  .wheel-card {
+    background: #ffffff;
+    margin: 0 14px 14px;
+    border-radius: 16px;
+    padding: 20px 14px 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wheel-stage {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin-bottom: 18px;
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 22px solid #ef4444;
+    z-index: 5;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+  }
+
+  #wheelCanvas {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 6px solid #f59e0b;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.22, 1);
+  }
+
+  .wheel-center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+    color: #fff;
+    font: bold 14px "Times New Roman", Times, serif;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(239, 68, 68, 0.4);
+    z-index: 4;
+  }
+  .wheel-center-btn:disabled {
+    background: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .spin-action-btn {
+    width: 100%;
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
+    color: #fff;
+    font: bold 15px "Times New Roman", Times, serif;
+    cursor: pointer;
+  }
+  .spin-action-btn:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  /* Rewards List & History Cards */
+  .section-card {
+    background: #ffffff;
+    margin: 0 14px 14px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 10px;
+  }
+
+  .reward-type-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+  .reward-type-row:last-child { border-bottom: 0; }
+
+  .reward-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+  }
+
+  .reward-type-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    text-align: center;
+    z-index: 15;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 11px;
+  }
+  .nav-item.active { color: #3b82f6; }
+
+  .nav-center-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-center-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #38a3f8;
+    border: 4px solid #fff;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -22px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <header class="topbar">
+      <a href="home.html" class="back-btn" aria-label="Back">&#8249;</a>
+      <span>Lucky Spin</span>
+    </header>
+
+    <div class="spin-header-info">
+      <h2>Spin &amp; Win Instant Rewards</h2>
+      <div class="spin-chances-pill">Remaining Spins: <strong id="remainingSpins">0</strong></div>
+    </div>
+
+    <!-- Spinning Wheel Card -->
+    <section class="wheel-card">
+      <div class="wheel-stage">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="260" height="260"></canvas>
+        <button type="button" class="wheel-center-btn" id="centerSpinBtn">SPIN</button>
+      </div>
+      <button type="button" class="spin-action-btn" id="mainSpinBtn">Spin Now</button>
+    </section>
+
+    <!-- List Types of Reward -->
+    <section class="section-card">
+      <div class="section-title">Types of Reward</div>
+      <div id="rewardTypesList"></div>
+    </section>
+
+    <!-- User Spin History -->
+    <section class="section-card">
+      <div class="section-title">My Spin Rewards History</div>
+      <div id="spinHistoryList" style="font-size:13px;color:#64748b;">No spin rewards won yet.</div>
+    </section>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
+          <path d="M12 3L3 10v11h6v-6h6v6h6V10z"/>
+        </svg>
+        <span>Home</span>
+      </a>
+
+      <a href="recharge.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <span>Recharge</span>
+      </a>
+
+      <a href="grab.html" class="nav-item nav-center-wrap">
+        <div class="nav-center-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <span>Grab</span>
+      </a>
+
+      <a href="order.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+        </svg>
+        <span>Order</span>
+      </a>
+
+      <a href="account.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+        </svg>
+        <span>Bill</span>
+      </a>
+    </nav>
+
+    <div id="toast" role="status"></div>
+  </main>
+
+  <script>
+    const defaultSpinConfig = {
+      enabled: true,
+      defaultSpins: 3,
+      prizes: [
+        { id: 'sp1', label: '+20.00 Cash', type: 'Cash Bonus', value: 20, weight: 30, color: '#3b82f6' },
+        { id: 'sp2', label: '+50.00 Cash', type: 'Cash Bonus', value: 50, weight: 20, color: '#10b981' },
+        { id: 'sp3', label: '+1 Free Spin', type: 'Extra Spin', value: 1, weight: 25, color: '#f59e0b' },
+        { id: 'sp4', label: '+100.00 Cash', type: 'Cash Bonus', value: 100, weight: 12, color: '#8b5cf6' },
+        { id: 'sp5', label: 'Try Again', type: 'No Prize', value: 0, weight: 10, color: '#64748b' },
+        { id: 'sp6', label: '+500.00 Jackpot', type: 'Jackpot Cash', value: 500, weight: 3, color: '#ef4444' }
+      ]
+    };
+
+    function getSpinConfig() {
+      const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
+      if (cfg.spinConfig && Array.isArray(cfg.spinConfig.prizes) && cfg.spinConfig.prizes.length > 0) {
+        return cfg.spinConfig;
+      }
+      return defaultSpinConfig;
+    }
+
+    const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+    const spinsStorageKey = `userSpins_${currentPhone}`;
+
+    function getUserSpins() {
+      const cfg = getSpinConfig();
+      const stored = localStorage.getItem(spinsStorageKey);
+      if (stored === null) {
+        const initCount = Number(cfg.defaultSpins ?? 3);
+        localStorage.setItem(spinsStorageKey, String(initCount));
+        return initCount;
+      }
+      return parseInt(stored, 10) || 0;
+    }
+
+    function setUserSpins(n) {
+      localStorage.setItem(spinsStorageKey, String(Math.max(0, n)));
+      document.getElementById('remainingSpins').textContent = Math.max(0, n);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    function drawWheel() {
+      const cfg = getSpinConfig();
+      const prizes = cfg.prizes;
+      const n = prizes.length;
+      const arc = (2 * Math.PI) / n;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 4;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < n; i++) {
+        const startAngle = i * arc - Math.PI / 2;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = prizes[i].color || '#3b82f6';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Times New Roman", Times, serif';
+        ctx.fillText(prizes[i].label, r - 12, 4);
+        ctx.restore();
+      }
+    }
+
+    function renderRewardTypesAndHistory() {
+      const cfg = getSpinConfig();
+      const spinsLeft = getUserSpins();
+      document.getElementById('remainingSpins').textContent = spinsLeft;
+
+      const disabled = !cfg.enabled || spinsLeft <= 0 || isSpinning;
+      document.getElementById('centerSpinBtn').disabled = disabled;
+      document.getElementById('mainSpinBtn').disabled = disabled;
+      document.getElementById('mainSpinBtn').textContent = !cfg.enabled
+        ? 'Spinning Paused by Admin'
+        : (spinsLeft > 0 ? `Spin Now (${spinsLeft} left)` : 'No Spins Remaining');
+
+      document.getElementById('rewardTypesList').innerHTML = cfg.prizes.map(p => `
+        <div class="reward-type-row">
+          <div>
+            <span class="reward-dot" style="background:${p.color || '#3b82f6'};"></span>
+            <strong>${p.label}</strong>
+          </div>
+          <span class="reward-type-badge">${p.type}</span>
+        </div>
+      `).join('');
+
+      const logs = JSON.parse(localStorage.getItem('spinLogs') || '[]').filter(l => l.phone === currentPhone);
+      const histEl = document.getElementById('spinHistoryList');
+      if (logs.length === 0) {
+        histEl.innerHTML = 'No spin rewards won yet.';
+      } else {
+        histEl.innerHTML = logs.slice(0, 10).map(l => `
+          <div class="reward-type-row">
+            <div>
+              <strong>${l.prizeLabel}</strong>
+              <div style="font-size:11px;color:#94a3b8;">${l.time}</div>
+            </div>
+            <span class="reward-type-badge">${l.prizeType}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function pickWeightedIndex(prizes) {
+      const totalWeight = prizes.reduce((sum, p) => sum + Math.max(1, Number(p.weight || 1)), 0);
+      let rnd = Math.random() * totalWeight;
+      for (let i = 0; i < prizes.length; i++) {
+        rnd -= Math.max(1, Number(prizes[i].weight || 1));
+        if (rnd <= 0) return i;
+      }
+      return 0;
+    }
+
+    function triggerSpin() {
+      const cfg = getSpinConfig();
+      if (!cfg.enabled) {
+        showToast('Spinning is currently disabled by Admin');
+        return;
+      }
+      let spinsLeft = getUserSpins();
+      if (spinsLeft <= 0 || isSpinning) {
+        showToast('No spins remaining');
+        return;
+      }
+
+      isSpinning = true;
+      spinsLeft -= 1;
+      setUserSpins(spinsLeft);
+      renderRewardTypesAndHistory();
+
+      const prizes = cfg.prizes;
+      const winIdx = pickWeightedIndex(prizes);
+      const sliceDeg = 360 / prizes.length;
+      const targetCenterDeg = winIdx * sliceDeg + sliceDeg / 2;
+      const extraTurns = 360 * 6;
+      const finalDeg = currentRotation + extraTurns + (360 - targetCenterDeg - (currentRotation % 360));
+      currentRotation = finalDeg;
+
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        isSpinning = false;
+        const won = prizes[winIdx];
+
+        if (won.type === 'Cash Bonus' || won.type === 'Jackpot Cash') {
+          let bal = parseFloat(localStorage.getItem('userBalance') || '0');
+          let earn = parseFloat(localStorage.getItem('personalEarnings') || '0');
+          bal = +(bal + Number(won.value)).toFixed(2);
+          earn = +(earn + Number(won.value)).toFixed(2);
+          localStorage.setItem('userBalance', bal.toFixed(2));
+          localStorage.setItem('personalEarnings', earn.toFixed(2));
+          showToast(`Congratulations! Won ${won.label}`);
+        } else if (won.type === 'Extra Spin') {
+          const updatedSpins = getUserSpins() + Number(won.value || 1);
+          setUserSpins(updatedSpins);
+          showToast(`Won ${won.label}!`);
+        } else {
+          showToast(`Result: ${won.label}`);
+        }
+
+        const logs = JSON.parse(localStorage.getItem('spinLogs') || '[]');
+        logs.unshift({
+          id: 'SPN-' + Math.floor(10000 + Math.random() * 90000),
+          phone: currentPhone,
+          prizeLabel: won.label,
+          prizeType: won.type,
+          value: won.value,
+          time: new Date().toLocaleString()
+        });
+        localStorage.setItem('spinLogs', JSON.stringify(logs));
+
+        renderRewardTypesAndHistory();
+      }, 4300);
+    }
+
+    document.getElementById('centerSpinBtn').addEventListener('click', triggerSpin);
+    document.getElementById('mainSpinBtn').addEventListener('click', triggerSpin);
+
+    drawWheel();
+    renderRewardTypesAndHistory();
+    window.addEventListener('storage', () => {
+      drawWheel();
+      renderRewardTypesAndHistory();
+    });
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

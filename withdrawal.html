@@ -76,7 +76,7 @@
   .amount-title {
     font-size: 14px;
     color: #1e293b;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .amount-input {
@@ -85,7 +85,7 @@
     outline: 0;
     background: transparent;
     font: 28px "Times New Roman", Times, serif;
-    color: #64748b;
+    color: #0f172a;
     margin-bottom: 10px;
   }
   .amount-input::placeholder {
@@ -151,7 +151,7 @@
 
   /* Tips Text */
   .tips-box {
-    padding: 14px 16px 20px;
+    padding: 14px 16px 18px;
     font-size: 12px;
     line-height: 1.55;
     color: #94a3b8;
@@ -159,7 +159,7 @@
 
   /* Confirm Button */
   .confirm-wrap {
-    padding: 0 16px;
+    padding: 0 16px 20px;
   }
 
   .confirm-btn {
@@ -170,10 +170,89 @@
     background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     color: #fff;
     font: bold 15px "Times New Roman", Times, serif;
+    letter-spacing: 0.5px;
+    
     cursor: pointer;
   }
   .confirm-btn:active {
     opacity: 0.9;
+  }
+
+  /* Withdrawal Records List */
+  .records-section {
+    padding: 4px 16px 16px;
+  }
+
+  .records-heading {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0f172a;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wd-record-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .wd-rec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .wd-rec-id {
+    font-size: 13px;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  .wd-status-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .st-processing {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .st-approved {
+    background: #ecfdf5;
+    color: #16a34a;
+  }
+  .st-rejected {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  .wd-rec-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .wd-rec-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .empty-wd {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
   }
 
   .bottom-nav {
@@ -245,7 +324,7 @@
 <body>
   <main class="screen">
     <header class="topbar">
-      <a href="javascript:history.back()" class="back-btn" aria-label="Back">&#8249;</a>
+      <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
       <span>Withdrawal</span>
     </header>
 
@@ -285,8 +364,17 @@
     </div>
 
     <div class="confirm-wrap">
-      <button type="button" class="confirm-btn" id="confirmWithdrawBtn">confirm withdrawal</button>
+      <button type="button" class="confirm-btn" id="confirmWithdrawBtn">Confirm Withdrawal</button>
     </div>
+
+    <!-- User Withdrawal Record List -->
+    <section class="records-section">
+      <div class="records-heading">
+        <span>Withdrawal Record</span>
+        <span style="font-size:12px;color:#64748b;font-weight:normal;" id="wdCountLabel">0 records</span>
+      </div>
+      <div id="userWdRecordsList"></div>
+    </section>
 
     <nav class="bottom-nav">
       <a href="home.html" class="nav-item">
@@ -295,12 +383,15 @@
         </svg>
         <span>Home</span>
       </a>
+
       <a href="recharge.html" class="nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
-          <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20" stroke="#fff" stroke-width="2"/>
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <path d="M2 10h20" stroke="#fff" stroke-width="2"/>
         </svg>
         <span>Recharge</span>
       </a>
+
       <a href="grab.html" class="nav-item nav-center-wrap">
         <div class="nav-center-btn">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
@@ -309,15 +400,19 @@
         </div>
         <span>Grab</span>
       </a>
+
       <a href="order.html" class="nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#94a3b8">
-          <path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
+          <path d="M6 2h9l5 5v15H6z"/>
+          <path d="M9 12h6M9 16h6" stroke="#fff" stroke-width="1.8"/>
         </svg>
         <span>Order</span>
       </a>
+
       <a href="account.html" class="nav-item active">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6">
-          <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4.5 14.5-4.5 16 0"/>
         </svg>
         <span>Bill</span>
       </a>
@@ -334,14 +429,20 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    let balance = parseFloat(localStorage.getItem('userBalance') || '0');
     const balEl = document.getElementById('currentBalanceVal');
     const amountInput = document.getElementById('wdAmountInput');
     const actualEl = document.getElementById('actualAmountVal');
 
-    balEl.textContent = balance.toFixed(2);
+    function getBalance() {
+      return parseFloat(localStorage.getItem('userBalance') || '0');
+    }
 
-    // Pre-fill saved bank info if bound in profile
+    function refreshBalance() {
+      balEl.textContent = getBalance().toFixed(2);
+    }
+    refreshBalance();
+
+    // Load saved bank details if previously entered
     const savedBank = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
     if (savedBank.bankName) document.getElementById('bankName').value = savedBank.bankName;
     if (savedBank.ownerName) document.getElementById('ownerName').value = savedBank.ownerName;
@@ -353,6 +454,7 @@
     });
 
     document.getElementById('allWithdrawalsBtn').addEventListener('click', () => {
+      const balance = getBalance();
       if (balance <= 0) {
         showToast('No available balance');
         return;
@@ -361,7 +463,64 @@
       actualEl.textContent = balance.toFixed(2);
     });
 
+    function renderWithdrawalRecords() {
+      const currentPhone = localStorage.getItem('userPhone') || '63636536363';
+      const allReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+      const myReqs = allReqs.filter(r => r.phone === currentPhone);
+
+      document.getElementById('wdCountLabel').textContent = `${myReqs.length} record(s)`;
+      const listEl = document.getElementById('userWdRecordsList');
+
+      if (myReqs.length === 0) {
+        listEl.innerHTML = '<div class="empty-wd">No withdrawal records yet</div>';
+        return;
+      }
+
+      listEl.innerHTML = myReqs.map(item => {
+        // Never show "pending" on user side — display "At processing" while awaiting admin review
+        let statusLabel = 'At processing';
+        let badgeClass = 'st-processing';
+        if (item.status === 'approved') {
+          statusLabel = 'Completed';
+          badgeClass = 'st-approved';
+        } else if (item.status === 'rejected') {
+          statusLabel = 'Rejected';
+          badgeClass = 'st-rejected';
+        }
+
+        return `
+          <div class="wd-record-card">
+            <div class="wd-rec-top">
+              <span class="wd-rec-id">${item.id}</span>
+              <span class="wd-status-badge ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Amount:</span>
+              <strong style="color:#0f172a;">${Number(item.amount).toFixed(2)}</strong>
+            </div>
+            <div class="wd-rec-row">
+              <span>Bank:</span>
+              <span>${item.bankName || '-'}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Account Holder:</span>
+              <span>${item.ownerName || '-'}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Account Number:</span>
+              <span>${item.accountNum || '-'}</span>
+            </div>
+            <div class="wd-rec-row">
+              <span>Time:</span>
+              <span>${item.time}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
+      let balance = getBalance();
       const amt = parseFloat(amountInput.value);
       const bankName = document.getElementById('bankName').value.trim();
       const ownerName = document.getElementById('ownerName').value.trim();
@@ -372,7 +531,7 @@
         return;
       }
       if (!bankName || !ownerName || !accountNum) {
-        showToast('Please fill in all bank details');
+        showToast('Please fill in bank name, owner name, and account number');
         return;
       }
 
@@ -380,24 +539,33 @@
       localStorage.setItem('userBalance', balance.toFixed(2));
       localStorage.setItem('userBankInfo', JSON.stringify({ bankName, ownerName, accountNum }));
 
+      const currentPhone = localStorage.getItem('userPhone') || '63636536363';
       const wdReqs = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
       wdReqs.unshift({
         id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
-        phone: localStorage.getItem('userPhone') || '63636536363',
+        phone: currentPhone,
         amount: amt,
         bankName,
         ownerName,
         accountNum,
-        status: 'pending',
+        status: 'pending', // Admin sees pending; user sees "At processing"
         time: new Date().toLocaleString()
       });
       localStorage.setItem('withdrawalRequests', JSON.stringify(wdReqs));
 
-      balEl.textContent = balance.toFixed(2);
+      refreshBalance();
+      renderWithdrawalRecords();
       amountInput.value = '';
       actualEl.textContent = '0.00';
-      showToast('Withdrawal submitted for approval');
+      showToast('Withdrawal submitted — At processing');
+    });
+
+    renderWithdrawalRecords();
+    window.addEventListener('storage', () => {
+      refreshBalance();
+      renderWithdrawalRecords();
     });
   </script>
+  <script src="i18n.js"></script>
 </body>
 </html>
