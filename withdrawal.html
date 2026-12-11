@@ -220,9 +220,30 @@
     font-size: 11px;
     font-weight: bold;
   }
+  @keyframes slowHourglassSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .wd-spin-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff7ed;
+    color: #ea580c;
+    border: 1.5px solid #fdba74;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    animation: slowHourglassSpin 3.8s linear infinite;
+    flex-shrink: 0;
+  }
   .st-processing {
     background: #eff6ff;
     color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .st-approved {
     background: #ecfdf5;
@@ -564,7 +585,10 @@
           <div class="wd-record-card">
             <div class="wd-rec-top">
               <span class="wd-rec-id">${item.id}</span>
-              <span class="wd-status-badge ${badgeClass}">${statusLabel}</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                ${item.status === 'pending' ? '<span class="wd-spin-circle" aria-hidden="true">&#8987;</span>' : ''}
+                <span class="wd-status-badge ${badgeClass}">${statusLabel}</span>
+              </span>
             </div>
             <div class="wd-rec-row">
               <span>Amount:</span>

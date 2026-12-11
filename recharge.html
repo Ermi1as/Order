@@ -428,7 +428,16 @@
     font-size: 26px;
     font-weight: bold;
   }
-  .status-icon.pending { background: #fff7ed; color: #ea580c; border: 2px solid #fdba74; }
+  @keyframes slowHourglassSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .status-icon.pending {
+    background: #fff7ed;
+    color: #ea580c;
+    border: 2px solid #fdba74;
+    animation: slowHourglassSpin 3.8s linear infinite;
+  }
   .status-icon.approved { background: #ecfdf5; color: #16a34a; border: 2px solid #86efac; }
   .status-icon.rejected { background: #fef2f2; color: #dc2626; border: 2px solid #fca5a5; }
 
