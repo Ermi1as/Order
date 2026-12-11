@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direct Message - Customer Support</title>
+<title>Notification</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -17,26 +17,24 @@
   .screen {
     width: 100%;
     max-width: 380px;
-    height: 100vh;
-    height: 100dvh;
-    background: #f1f5f9;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f5f7fb;
     position: relative;
-    display: flex;
-    flex-direction: column;
+    padding-bottom: 85px;
     color: #1e293b;
   }
 
   .topbar {
     background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
     color: #ffffff;
-    height: 46px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     font-size: 16px;
     font-weight: bold;
-    flex-shrink: 0;
   }
 
   .back-btn {
@@ -49,140 +47,73 @@
     font-weight: normal;
   }
 
-  .online-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #4ade80;
-    display: inline-block;
-    margin-right: 6px;
-  }
-
-  .chat-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 12px 16px;
+  .empty-center {
+    min-height: calc(100vh - 140px);
     display: flex;
     flex-direction: column;
-    gap: 10px;
-  }
-
-  .history-divider {
-    text-align: center;
-    font-size: 11px;
-    color: #64748b;
-    background: #e2e8f0;
-    padding: 3px 10px;
-    border-radius: 999px;
-    align-self: center;
-    margin: 4px 0;
-  }
-
-  .msg-bubble-wrap {
-    display: flex;
-    flex-direction: column;
-    max-width: 80%;
-  }
-  .msg-bubble-wrap.user {
-    align-self: flex-end;
-    align-items: flex-end;
-  }
-  .msg-bubble-wrap.admin {
-    align-self: flex-start;
-    align-items: flex-start;
-  }
-
-  .msg-sender {
-    font-size: 11px;
-    color: #64748b;
-    margin-bottom: 3px;
-  }
-
-  .msg-bubble {
-    padding: 9px 13px;
-    border-radius: 12px;
-    font-size: 14px;
-    line-height: 1.45;
-    word-break: break-word;
-  }
-  .msg-bubble-wrap.user .msg-bubble {
-    background: #2563eb;
-    color: #ffffff;
-    border-bottom-right-radius: 3px;
-  }
-  .msg-bubble-wrap.admin .msg-bubble {
-    background: #ffffff;
-    color: #0f172a;
-    border-bottom-left-radius: 3px;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-  }
-
-  .msg-time {
-    font-size: 10px;
-    color: #94a3b8;
-    margin-top: 3px;
-  }
-
-  /* Quick Prompts */
-  .quick-prompts {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 6px 12px;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
-    flex-shrink: 0;
-    scrollbar-width: none;
-  }
-  .quick-prompts::-webkit-scrollbar { display: none; }
-
-  .qp-btn {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font: 11px "Times New Roman", Times, serif;
-    color: #334155;
-    white-space: nowrap;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  /* Composer Bar */
-  .chat-composer {
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
-    padding: 8px 10px;
-    display: flex;
-    gap: 8px;
     align-items: center;
-    margin-bottom: 58px;
-    flex-shrink: 0;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    color: #94a3b8;
   }
 
-  .chat-input {
-    flex: 1;
-    height: 38px;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    padding: 0 14px;
-    font: 14px "Times New Roman", Times, serif;
-    outline: none;
+  .notif-list {
+    padding: 14px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .notif-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    border-left: 4px solid #3d85d6;
+  }
+  .notif-card.bulk {
+    border-left-color: #10b981;
+  }
+
+  .notif-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .notif-title {
+    font-size: 15px;
+    font-weight: bold;
     color: #0f172a;
   }
-  .chat-input:focus {
-    border-color: #2563eb;
+
+  .notif-tag {
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    white-space: nowrap;
+  }
+  .notif-card.bulk .notif-tag {
+    background: #ecfdf5;
+    color: #15803d;
   }
 
-  .send-btn {
-    height: 38px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #54b9bc 0%, #3d85d6 100%);
-    color: #fff;
-    font: bold 13px "Times New Roman", Times, serif;
-    cursor: pointer;
+  .notif-body {
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .notif-time {
+    font-size: 11px;
+    color: #94a3b8;
   }
 
   .bottom-nav {
@@ -238,21 +169,12 @@
   <main class="screen">
     <header class="topbar">
       <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
-      <span><span class="online-dot"></span>Direct Support (Admin)</span>
+      <span>Notification</span>
     </header>
 
-    <div class="chat-scroll" id="chatScroll"></div>
-
-    <div class="quick-prompts">
-      <button type="button" class="qp-btn" data-msg="Hello Admin, please check my deposit.">Check my deposit</button>
-      <button type="button" class="qp-btn" data-msg="Hello Admin, I submitted a withdrawal request.">Withdrawal status</button>
-      <button type="button" class="qp-btn" data-msg="How can I get more Lucky Spin chances?">Lucky Spin help</button>
+    <div id="notifContainer">
+      <div class="empty-center">No notifications</div>
     </div>
-
-    <form class="chat-composer" id="chatForm">
-      <input type="text" id="chatInput" class="chat-input" placeholder="Write a direct message to Admin..." autocomplete="off">
-      <button type="submit" class="send-btn">Send</button>
-    </form>
 
     <nav class="bottom-nav">
       <a href="home.html" class="nav-item">
@@ -299,80 +221,41 @@
 
   <script>
     const currentPhone = localStorage.getItem('userPhone') || '63636536363';
-    const chatScroll = document.getElementById('chatScroll');
-    const chatInput = document.getElementById('chatInput');
 
-    function getAllThreads() {
-      return JSON.parse(localStorage.getItem('supportChats') || '{}');
-    }
+    function renderNotifications() {
+      const allNotifs = JSON.parse(localStorage.getItem('adminNotifications') || '[]');
+      // Include bulk notifications ("all") AND specific notifications targeted to this user's phone
+      const myNotifs = allNotifs.filter(n => n.targetType === 'all' || n.targetPhone === currentPhone);
+      const container = document.getElementById('notifContainer');
 
-    function ensureInitialThread() {
-      const threads = getAllThreads();
-      if (!threads[currentPhone] || threads[currentPhone].length === 0) {
-        threads[currentPhone] = [
-          {
-            sender: 'admin',
-            text: 'Welcome to Official Customer Support! How can we help you today?',
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            isPrevious: false
-          }
-        ];
-        localStorage.setItem('supportChats', JSON.stringify(threads));
-      }
-    }
-
-    function renderChat() {
-      ensureInitialThread();
-      const threads = getAllThreads();
-      const msgs = threads[currentPhone] || [];
-
-      let html = '';
-      if (msgs.length > 1) {
-        html += '<div class="history-divider">Previous conversation history</div>';
+      if (myNotifs.length === 0) {
+        container.innerHTML = `
+          <div class="empty-center">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.6">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M10 20a2 2 0 0 0 4 0"/>
+            </svg>
+            <span>No notifications</span>
+          </div>
+        `;
+        return;
       }
 
-      html += msgs.map(m => `
-        <div class="msg-bubble-wrap ${m.sender === 'user' ? 'user' : 'admin'}">
-          <div class="msg-sender">${m.sender === 'user' ? 'You' : 'Admin Support'}</div>
-          <div class="msg-bubble">${m.text}</div>
-          <div class="msg-time">${m.time}</div>
-        </div>
-      `).join('');
-
-      chatScroll.innerHTML = html;
-      chatScroll.scrollTop = chatScroll.scrollHeight;
+      container.innerHTML = '<div class="notif-list">' + myNotifs.map(n => `
+        <article class="notif-card ${n.targetType === 'all' ? 'bulk' : ''}">
+          <div class="notif-top">
+            <div class="notif-title">${n.title}</div>
+            <span class="notif-tag">${n.targetType === 'all' ? 'Announcement' : 'Personal Notice'}</span>
+          </div>
+          <div class="notif-body">${n.body}</div>
+          <div class="notif-time">${n.time}</div>
+        </article>
+      `).join('') + '</div>';
     }
 
-    function sendUserMessage(text) {
-      const clean = text.trim();
-      if (!clean) return;
-      const threads = getAllThreads();
-      if (!threads[currentPhone]) threads[currentPhone] = [];
-      threads[currentPhone].push({
-        sender: 'user',
-        text: clean,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        unreadByAdmin: true
-      });
-      localStorage.setItem('supportChats', JSON.stringify(threads));
-      renderChat();
-    }
-
-    document.getElementById('chatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      sendUserMessage(chatInput.value);
-      chatInput.value = '';
-    });
-
-    document.querySelectorAll('.qp-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sendUserMessage(btn.dataset.msg);
-      });
-    });
-
-    renderChat();
+    renderNotifications();
     window.addEventListener('storage', (e) => {
-      if (e.key === 'supportChats') renderChat();
+      if (e.key === 'adminNotifications') renderNotifications();
     });
   </script>
   <script src="i18n.js"></script>

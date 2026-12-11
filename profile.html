@@ -216,7 +216,7 @@
   <main class="screen">
     <header class="topbar">
       <a href="account.html" class="back-btn" aria-label="Back">&#8249;</a>
-      <span>profile</span>
+      <span>Profile</span>
     </header>
 
     <div class="info-list">
@@ -226,14 +226,14 @@
       </div>
 
       <div class="info-row">
-        <span>phone number</span>
+        <span>Phone Number</span>
         <span class="info-val" id="profPhone">9636****6363</span>
       </div>
 
       <div class="info-row" id="bankCardRow">
-        <span>bank card</span>
+        <span>Bank Card</span>
         <span class="info-val">
-          <span id="bankBindStatus">already bind</span>
+          <span id="bankBindStatus">Already Bound</span>
           <span>&rsaquo;</span>
         </span>
       </div>
@@ -322,7 +322,7 @@
     const bankModal = document.getElementById('bankModal');
     function refreshBankStatus() {
       const info = JSON.parse(localStorage.getItem('userBankInfo') || '{}');
-      document.getElementById('bankBindStatus').textContent = info.accountNum ? 'already bind' : 'not bound';
+      document.getElementById('bankBindStatus').textContent = info.accountNum ? 'Already Bound' : 'Not Bound';
     }
     refreshBankStatus();
     document.getElementById('profCurrentLang').textContent = (localStorage.getItem('appLanguage') || 'en').toUpperCase();
