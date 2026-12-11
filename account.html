@@ -537,6 +537,17 @@
       document.getElementById('displayPhone').textContent = savedPhone;
     }
 
+    function refreshAccountBalances() {
+      const b = parseFloat(localStorage.getItem('userBalance') || '0');
+      const f = parseFloat(localStorage.getItem('frozenAmount') || '0');
+      const balEl = document.getElementById('accountBalance');
+      const totEl = document.getElementById('accountTotal');
+      const frzEl = document.getElementById('accountFreeze');
+      if (balEl) balEl.textContent = b.toFixed(2);
+      if (totEl) totEl.textContent = b.toFixed(2);
+      if (frzEl) frzEl.textContent = f.toFixed(2);
+    }
+    window.addEventListener('storage', refreshAccountBalances);
     const savedBalance = parseFloat(localStorage.getItem('userBalance') || '0');
     const savedEarnings = parseFloat(localStorage.getItem('personalEarnings') || '0');
     const savedFrozen = parseFloat(localStorage.getItem('frozenAmount') || '0');

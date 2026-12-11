@@ -629,7 +629,7 @@
       <div class="step-panel" id="step3Panel">
         <div class="status-hero">
           <div class="status-icon pending" id="stIcon">&#8987;</div>
-          <div class="status-heading" id="stHeading">Pending Admin Verification</div>
+          <div class="status-heading" id="stHeading">Processing</div>
           <div class="status-sub" id="stSub">Your deposit proof has been submitted. Balance updates automatically once approved.</div>
         </div>
 
@@ -1112,7 +1112,7 @@
       } else {
         iconEl.className = 'status-icon pending';
         iconEl.innerHTML = '&#8987;';
-        headEl.textContent = 'Pending Admin Verification';
+        headEl.textContent = 'Processing';
         subEl.textContent = 'Your deposit proof has been submitted. Balance updates automatically once approved.';
       }
 
@@ -1122,7 +1122,7 @@
         <div class="detail-row"><span class="detail-label">Amount:</span><span class="detail-val">${Number(req.amount).toFixed(2)}</span></div>
         <div class="detail-row"><span class="detail-label">Reference / TXID:</span><span class="detail-val">${req.txRef}</span></div>
         <div class="detail-row"><span class="detail-label">Submitted At:</span><span class="detail-val">${req.time}</span></div>
-        <div class="detail-row"><span class="detail-label">Status:</span><span class="detail-val" style="text-transform:uppercase;">${req.status}</span></div>
+        <div class="detail-row"><span class="detail-label">Status:</span><span class="detail-val" style="text-transform:uppercase;">${req.status === 'pending' ? 'PROCESSING' : req.status}</span></div>
       `;
     }
 
@@ -1139,11 +1139,6 @@
       setStep(1);
     });
 
-    // Live sync if Admin approves/rejects while user is on Step 3
-    window.addEventListener('storage', () => {
-      refreshBalance();
-      applyDepositCategoryVisibility();
-
     function applyDepositCategoryVisibility() {
       const cfg = JSON.parse(localStorage.getItem('appConfig') || '{}');
       const enabledCats = cfg.enabledDepositCategories || {
@@ -1158,12 +1153,19 @@
     }
     applyDepositCategoryVisibility();
 
+    function syncStep3AndBalance() {
+      refreshBalance();
+      applyDepositCategoryVisibility();
       if (currentStep === 3 && activeOrderId) {
         const reqs = JSON.parse(localStorage.getItem('rechargeRequests') || '[]');
         const found = reqs.find(r => r.id === activeOrderId);
         if (found) renderStep3Status(found);
       }
-    });
+    }
+
+    // Live sync if Admin approves/rejects while user is on Step 3 (same browser or different device)
+    window.addEventListener('storage', syncStep3AndBalance);
+    setInterval(syncStep3AndBalance, 1500);
   </script>
   <script src="i18n.js"></script>
 </body>
